@@ -1,0 +1,68 @@
+.confirm-dialog {
+  padding: 22px 24px 18px;
+}
+
+.cd-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cd-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.confirm-dialog.danger .cd-icon {
+  background: #fdecea;
+  color: #d93626;
+}
+
+.cd-icon mat-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.cd-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cd-message {
+  margin: 12px 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.cd-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.cd-actions button {
+  min-width: 90px;
+}
+
+/* Nút xác nhận: danger đỏ, còn lại theo nút primary của app.
+   Lưu ý: Material 17 không còn gắn class .mat-flat-button lên host,
+   nên chọn theo .cd-actions button.cd-confirm cho chắc */
+.cd-actions button.cd-confirm {
+  background: var(--primary);
+  color: #fff;
+}
+
+.confirm-dialog:not(.danger) .cd-actions button.cd-confirm {
+  background: var(--accent);
+}

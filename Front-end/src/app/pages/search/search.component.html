@@ -1,0 +1,30 @@
+<div class="search-page">
+  <h1 class="page-title">Tìm kiếm</h1>
+  <p class="page-subtitle">Tìm thành viên trong gia phả</p>
+
+  <div class="search-big-input">
+    <mat-icon>search</mat-icon>
+    <input type="text" [(ngModel)]="query" (keyup.enter)="search()" placeholder="Nhập tên để tìm kiếm..." />
+  </div>
+
+  @if (loading) {
+    <div class="search-no-result">Đang tìm kiếm...</div>
+  } @else if (searched) {
+    @if (results.length === 0) {
+      <div class="search-no-result">Không tìm thấy kết quả cho "{{ query }}"</div>
+    } @else {
+      <div class="search-results">
+        @for (p of results; track p.MemberId) {
+          <a [routerLink]="['/person', 'detail', p.MemberId]" class="search-result-item">
+            <mat-icon>{{ p.Gender !== 'Nữ' ? 'male' : 'female' }}</mat-icon>
+            <div class="sr-info">
+              <div class="sr-name">{{ p.FullName }}</div>
+              <div class="sr-meta">Đời {{ p.Generation != null ? p.Generation : '?' }}{{ p.Occupation ? ' · ' + p.Occupation : '' }} · {{ p.BirthYear != null ? p.BirthYear : '?' }} – {{ p.DeathYear != null ? p.DeathYear : 'nay' }}</div>
+            </div>
+            <mat-icon>chevron_right</mat-icon>
+          </a>
+        }
+      </div>
+    }
+  }
+</div>

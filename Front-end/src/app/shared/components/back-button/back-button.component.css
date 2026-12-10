@@ -1,0 +1,27 @@
+.bb-btn {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  color: var(--text-2);
+  margin-bottom: 16px;
+  transition: all 0.15s ease;
+}
+
+.bb-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-light);
+  transform: translateX(-2px);
+}
+
+.bb-btn mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}

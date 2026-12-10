@@ -1,0 +1,83 @@
+<div class="login-wrapper">
+  <!-- Panel giới thiệu (ẩn trên mobile) -->
+  <div class="login-left">
+    <div class="login-orb login-orb-1"></div>
+    <div class="login-orb login-orb-2"></div>
+    <div class="login-orb login-orb-3"></div>
+
+    <div class="login-left-content">
+      <div class="login-logo-big">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <h1>Gia Phả Số Hóa</h1>
+      <p>Lưu giữ và quản lý cây gia phả<br>cho cả gia đình bạn</p>
+
+      <div class="login-features">
+        <span class="feature-chip"><mat-icon>account_tree</mat-icon> Cây gia phả trực quan</span>
+        <span class="feature-chip"><mat-icon>groups</mat-icon> Kết nối mọi thành viên</span>
+        <span class="feature-chip"><mat-icon>shield</mat-icon> Dữ liệu an toàn</span>
+      </div>
+    </div>
+
+    <div class="login-left-footer">© 2026 GiaPhả</div>
+  </div>
+
+  <!-- Panel form đăng nhập -->
+  <div class="login-right">
+    <div class="login-mobile-brand">
+      <div class="login-mobile-logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <span>GiaPhả</span>
+    </div>
+
+    <form (ngSubmit)="login()" class="login-form-box">
+      <h2>Chào mừng trở lại</h2>
+      <p class="form-sub">Đăng nhập vào tài khoản của bạn</p>
+
+      <div class="form-field">
+        <label for="login-username">Tên đăng nhập</label>
+        <div class="input-wrap">
+          <mat-icon>person</mat-icon>
+          <input id="login-username" type="text" [(ngModel)]="username" name="username" placeholder="admin" autocomplete="username" required />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="login-password">Mật khẩu</label>
+        <div class="input-wrap">
+          <mat-icon>lock</mat-icon>
+          <input id="login-password" type="password" [(ngModel)]="matKhau" name="matKhau" placeholder="••••••••" autocomplete="current-password" required (keyup.enter)="login()" />
+        </div>
+      </div>
+
+      @if (error) {
+        <div class="form-error">
+          <mat-icon>error</mat-icon>
+          <span>{{ error }}</span>
+        </div>
+      }
+
+      <button type="submit" class="btn-login" [disabled]="loading">
+        <span>{{ loading ? 'Đang đăng nhập…' : 'Đăng nhập' }}</span>
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+
+      <div class="login-accounts">
+        <p>Tài khoản demo</p>
+        <div class="demo-accounts">
+          <button type="button" class="demo-btn" (click)="fillDemo('admin', 'Admin@123')">
+            <span class="demo-role admin">A</span> Admin
+          </button>
+          <button type="button" class="demo-btn" (click)="fillDemo('user1', 'User@123')">
+            <span class="demo-role user">U</span> User
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

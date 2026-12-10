@@ -1,0 +1,23 @@
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  color-scheme: light;
+}
+
+// Typography giữ nguyên font Inter của app (tránh Roboto mặc định của Material)
+$gp-typography: mat.define-typography-config(
+  $font-family: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+);
+
+// Palette đỏ trầm theo theme; accent vàng gold
+$gp-theme: mat.define-light-theme((
+  color: (
+    primary: mat.define-palette(mat.$red-palette, 800),
+    accent: mat.define-palette(mat.$amber-palette),
+    warn: mat.define-palette(mat.$red-palette),
+  ),
+  typography: $gp-typography,
+));
+
+@include mat.all-component-themes($gp-theme);

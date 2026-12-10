@@ -1,0 +1,49 @@
+<div class="node">
+  <div class="node-couple">
+    <a class="nc-card" [class.dead]="node.person.ngayMat" [routerLink]="['/person', 'detail', node.person.id]">
+      <div class="nc-av" [style.background]="av(node.person)">
+        {{ node.person.ten.charAt(0).toUpperCase() }}
+      </div>
+      <div class="nc-info">
+        <span class="nc-name">{{ node.person.ten }}</span>
+        <span class="nc-yrs">{{ yrs(node.person) }}</span>
+      </div>
+    </a>
+    @if (node.spouse) {
+      <div class="nc-link"></div>
+      <a class="nc-card" [class.dead]="node.spouse!.ngayMat" [routerLink]="['/person', 'detail', node.spouse!.id]">
+        <div class="nc-av" [style.background]="av(node.spouse!)">
+          {{ node.spouse!.ten.charAt(0).toUpperCase() }}
+        </div>
+        <div class="nc-info">
+          <span class="nc-name">{{ node.spouse!.ten }}</span>
+          <span class="nc-yrs">{{ yrs(node.spouse!) }}</span>
+        </div>
+      </a>
+    }
+  </div>
+
+  @if (node.children.length > 0) {
+    @if (!node.collapsed) {
+      <div class="node-vline"></div>
+      <div class="node-kids">
+        @for (child of node.children; track child.person.id) {
+          <div class="node-kid">
+            <div class="node-kid-vline"></div>
+            <app-node [node]="child"></app-node>
+          </div>
+        }
+      </div>
+      <button class="node-toggle" (click)="node.collapsed = true">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14"/></svg>
+        Thu gọn
+      </button>
+    } @else {
+      <div class="node-vline short"></div>
+      <button class="node-toggle expand" (click)="node.collapsed = false">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>
+        {{ node.children.length }} người
+      </button>
+    }
+  }
+</div>

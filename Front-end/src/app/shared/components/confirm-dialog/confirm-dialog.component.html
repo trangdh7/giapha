@@ -1,0 +1,13 @@
+<div class="confirm-dialog" [class.danger]="data.danger">
+  <div class="cd-head">
+    <div class="cd-icon">
+      <mat-icon>{{ data.danger ? 'warning_amber' : 'help' }}</mat-icon>
+    </div>
+    <h2 class="cd-title">{{ data.title }}</h2>
+  </div>
+  <p class="cd-message">{{ data.message }}</p>
+  <div class="cd-actions">
+    <button mat-stroked-button type="button" (click)="cancel()">{{ data.cancelLabel || 'Hủy' }}</button>
+    <button mat-flat-button type="button" class="cd-confirm" (click)="confirm()">{{ data.confirmLabel || 'Đồng ý' }}</button>
+  </div>
+</div>

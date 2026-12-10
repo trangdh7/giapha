@@ -1,0 +1,247 @@
+/* ===== PAGE HEADER (đồng bộ trang Cài đặt) ===== */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--primary-hover);
+  margin: 0;
+}
+
+.page-header p {
+  color: var(--text-2);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.seed-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(146, 31, 31, 0.35);
+  color: #921f1f;
+  background: transparent;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.seed-btn:hover {
+  background: rgba(146, 31, 31, 0.08);
+}
+
+.seed-btn mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.count-chip {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+}
+
+/* ===== DANH SÁCH CHỜ DUYỆT ===== */
+.pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pending-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.15s;
+}
+
+.pending-card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.pc-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-md);
+}
+
+.pc-main {
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pc-name {
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--text);
+}
+
+/* Meta dạng chip trải ngang: lấp khoảng trống giữa tên và nút hành động */
+.pc-meta {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip {
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.pc-sub {
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+
+.pc-sub strong {
+  color: var(--text-2);
+}
+
+/* ===== HÀNH ĐỘNG ===== */
+.pc-actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-family: inherit;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+}
+
+.act-btn mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.act-btn.view {
+  border-color: var(--border);
+  color: var(--text-2);
+  background: var(--surface);
+}
+
+.act-btn.view:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.act-btn.reject {
+  border-color: rgba(146, 31, 31, 0.35);
+  color: #921f1f;
+  background: transparent;
+}
+
+.act-btn.reject:hover {
+  background: rgba(146, 31, 31, 0.08);
+}
+
+.act-btn.approve {
+  background: linear-gradient(135deg, #d4a437, #a8862a);
+  color: #fff;
+  box-shadow: 0 4px 10px -2px rgba(185, 151, 59, 0.5);
+}
+
+.act-btn.approve:hover {
+  filter: brightness(1.06);
+}
+
+/* ===== TRỐNG ===== */
+.empty-card {
+  background: var(--surface);
+  border: 1.5px dashed #d9c8a6;
+  border-radius: 16px;
+  padding: 48px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.empty-card mat-icon {
+  font-size: 42px;
+  width: 42px;
+  height: 42px;
+  color: var(--accent);
+}
+
+.empty-card p {
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+
+.empty-card span {
+  font-size: 0.85rem;
+  color: var(--text-3);
+}
+
+@media (max-width: 760px) {
+  .pending-card {
+    flex-wrap: wrap;
+  }
+
+  .pc-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

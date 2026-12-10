@@ -1,0 +1,32 @@
+<div class="page">
+  <div class="toolbar">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input [(ngModel)]="q" (ngModelChange)="refresh()" placeholder="Tìm người..." />
+    </div>
+    <div class="btns">
+      <button class="btn" (click)="expandAll()">Mở tất cả</button>
+      <button class="btn" (click)="collapseAll()">Thu gọn</button>
+      @if (canAdd) {
+        <a routerLink="/person/new" class="btn btn-p">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Thêm
+        </a>
+      }
+    </div>
+  </div>
+
+  <div class="tree">
+    @if (roots.length === 0) {
+      <div class="empty"><p>Chưa có thành viên</p></div>
+    } @else if (displayRoots.length === 0) {
+      <div class="empty"><p>Không tìm thấy người phù hợp trong cây</p></div>
+    } @else {
+      <div class="tree-roots">
+        @for (r of displayRoots; track r.person.id) {
+          <app-node [node]="r"></app-node>
+        }
+      </div>
+    }
+  </div>
+</div>

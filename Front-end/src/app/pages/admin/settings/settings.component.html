@@ -1,0 +1,28 @@
+<div class="page-header">
+  <h1>Cài đặt</h1>
+  <p>Quản lý các tính năng cho người dùng</p>
+</div>
+
+<mat-card class="settings-card">
+  <mat-card-header>
+    <mat-card-title>
+      <mat-icon>toggle_on</mat-icon>
+      Feature Flags
+    </mat-card-title>
+    <mat-card-subtitle>Bật/tắt các tính năng cho user (không áp dụng cho admin)</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+    <div class="flags-list">
+      @for (flag of flags; track flag.name) {
+        <div class="flag-item">
+          <div class="flag-info">
+            <span class="flag-label">{{ flag.label }}</span>
+            <span class="flag-desc">{{ flag.description }}</span>
+          </div>
+          <mat-slide-toggle [checked]="flag.enabled" (change)="toggle(flag)">
+          </mat-slide-toggle>
+        </div>
+      }
+    </div>
+  </mat-card-content>
+</mat-card>

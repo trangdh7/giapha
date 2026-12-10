@@ -1,0 +1,38 @@
+<mat-toolbar class="header-toolbar">
+  <button mat-icon-button class="header-menu-btn" (click)="toggleSidebar()" aria-label="Toggle sidebar">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <div class="header-brand">
+    <div class="header-brand-icon"><mat-icon>account_tree</mat-icon></div>
+    <span class="header-brand-name">GiaPhả</span>
+  </div>
+
+  <span class="header-spacer"></span>
+
+  <span class="role-badge" [class.admin]="auth.isAdmin()">
+    <span class="role-dot"></span>
+    {{ auth.isAdmin() ? 'ADMIN' : 'USER' }}
+  </span>
+
+  <div class="header-user-wrap" #userWrap>
+    <button class="header-user-btn" [class.menu-open]="menuOpen" (click)="toggleMenu()">
+      <span class="header-avatar">{{ initials() }}</span>
+      <span class="header-user-name">{{ auth.getCurrentUser()?.hoTen || 'User' }}</span>
+      <mat-icon class="header-chevron">expand_more</mat-icon>
+    </button>
+
+    @if (menuOpen) {
+      <div class="header-user-dropdown">
+        <div class="header-user-info">
+          <span class="hui-name">{{ auth.getCurrentUser()?.hoTen || 'User' }}</span>
+          <span class="hui-role">{{ auth.isAdmin() ? 'Quản trị viên' : 'Thành viên' }}</span>
+        </div>
+        <button class="header-logout-item" (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Đăng xuất</span>
+        </button>
+      </div>
+    }
+  </div>
+</mat-toolbar>

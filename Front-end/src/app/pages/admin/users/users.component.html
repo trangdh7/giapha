@@ -1,0 +1,145 @@
+<div class="page-header">
+  <div>
+    <h1>Tài khoản</h1>
+    <p>Tạo tài khoản và phân quyền cho người dùng</p>
+  </div>
+</div>
+
+<div class="users-layout">
+  <div class="col-left">
+    <mat-card class="create-card">
+      <div class="card-head">
+        <h3 class="card-title">
+          <mat-icon>person_add</mat-icon>
+          Tạo tài khoản
+        </h3>
+        @if (formOpen) {
+          <button mat-icon-button type="button" class="form-close" title="Đóng form" (click)="formOpen = false">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </div>
+
+      @if (formOpen) {
+        <form (ngSubmit)="create()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Họ và tên</mat-label>
+            <input matInput [(ngModel)]="hoTen" name="hoTen" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Tên đăng nhập</mat-label>
+            <input matInput [(ngModel)]="username" name="username" placeholder="ví dụ: van a" autocomplete="username" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Mật khẩu</mat-label>
+            <input matInput type="password" autocomplete="new-password" [(ngModel)]="matKhau" name="matKhau" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Quyền</mat-label>
+            <mat-select [(ngModel)]="role" name="role">
+              <mat-option value="user">Thành viên</mat-option>
+              <mat-option value="admin">Quản trị</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" type="submit" class="submit-btn" [disabled]="creating">
+            <mat-icon>add</mat-icon>
+            {{ creating ? 'Đang tạo…' : 'Tạo tài khoản' }}
+          </button>
+        </form>
+      } @else {
+        <p class="create-hint">
+          Thêm tài khoản đăng nhập cho thành viên trong họ. Tài khoản do admin tạo đăng nhập được ngay,
+          không cần duyệt.
+        </p>
+        <button mat-flat-button color="primary" type="button" class="open-form-btn" (click)="formOpen = true">
+          <mat-icon>add</mat-icon>
+          Thêm tài khoản
+        </button>
+      }
+    </mat-card>
+  </div>
+
+  <div class="col-right">
+    <mat-card class="list-card">
+      <h3 class="card-title">
+        <mat-icon>groups</mat-icon>
+        Danh sách tài khoản ({{ users.length }})
+      </h3>
+
+      @for (u of users; track u.UserId) {
+        <div class="user-row" [class.self]="isSelf(u)">
+          <div class="ur-avatar" [class.admin]="u.Role === 'admin'">
+            {{ initial(u) }}
+          </div>
+          <div class="ur-info">
+            <div class="ur-name">
+              {{ u.FullName }}
+              @if (isSelf(u)) {
+                <span class="me-chip">Bạn</span>
+              }
+              @if (!u.IsActive) {
+                <span class="locked-chip">Bị khóa</span>
+              }
+            </div>
+            <div class="ur-email">
+              &#64;{{ u.Username }}
+              @if (u.MemberName) {
+                · {{ u.MemberName }}
+              }
+            </div>
+          </div>
+          <div class="ur-role">
+            <mat-form-field appearance="outline" class="role-field">
+              <mat-select
+                [value]="u.Role"
+                (selectionChange)="setRole(u, $event.value)"
+                [disabled]="isSelf(u)"
+              >
+                <mat-option value="user">Thành viên</mat-option>
+                <mat-option value="admin">Quản trị</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <button
+            type="button"
+            class="del-btn"
+            [class.unlocked]="!u.IsActive"
+            [title]="u.IsActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
+            (click)="toggleActive(u)"
+            [disabled]="isSelf(u)"
+          >
+            <mat-icon>{{ u.IsActive ? 'lock' : 'lock_open' }}</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="del-btn delete"
+            title="Xóa tài khoản"
+            (click)="deleteUser(u)"
+            [disabled]="isSelf(u)"
+          >
+            <mat-icon>person_remove</mat-icon>
+          </button>
+        </div>
+      }
+    </mat-card>
+
+    <mat-card class="roles-card">
+      <h3 class="card-title">
+        <mat-icon>verified_user</mat-icon>
+        Vai trò trong hệ thống
+      </h3>
+      <div class="role-row">
+        <span class="role-badge admin">Quản trị</span>
+        <p>Duyệt người mới, tạo tài khoản, phân quyền và bật/tắt tính năng.</p>
+      </div>
+      <div class="role-row">
+        <span class="role-badge member">Thành viên</span>
+        <p>Thêm người — bản ghi chờ admin duyệt trước khi hiện trên cây gia phả.</p>
+      </div>
+    </mat-card>
+  </div>
+</div>

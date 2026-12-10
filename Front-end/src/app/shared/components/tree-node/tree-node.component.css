@@ -1,0 +1,111 @@
+.node { display: flex; flex-direction: column; align-items: center; }
+
+.node-couple { display: flex; align-items: center; }
+
+/* Card rộng cố định: các cột con chia đều, đường nối không bị lệch */
+.nc-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 224px;
+  background: #fffdf8;
+  border: 1.5px solid #e6dcc3;
+  border-radius: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nc-card:hover {
+  border-color: #b9973b;
+  box-shadow: 0 3px 10px rgba(146, 31, 31, 0.12);
+  transform: translateY(-1px);
+}
+
+.nc-card.dead { background: #f7f1e4; }
+
+.nc-av {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.nc-info { display: flex; flex-direction: column; min-width: 0; }
+.nc-name { font-weight: 600; font-size: 0.8rem; color: #33261a; overflow: hidden; text-overflow: ellipsis; }
+.nc-yrs { font-size: 0.68rem; color: #a3987f; }
+
+.nc-link { width: 18px; height: 2px; background: #c9b078; }
+
+/* Các đoạn dọc đè lên đoạn ngang 2px để mối nối liền mạch, không hở */
+.node-vline { width: 2px; height: 18px; background: #c9b078; margin-bottom: -2px; }
+.node-vline.short { height: 10px; margin-bottom: 0; }
+
+.node-kids { display: flex; align-items: flex-start; }
+
+.node-kid {
+  position: relative;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Đoạn ngang nối các con: con đầu/cuối chỉ vẽ nửa dây nên đường thẳng
+   chạy từ tâm con đầu đến tâm con cuối, không thừa ra hai bên */
+.node-kid::before,
+.node-kid::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 2px;
+  background: #c9b078;
+}
+.node-kid::before { left: -12px; width: calc(50% + 12px); }
+.node-kid::after { right: -12px; width: calc(50% + 12px); }
+.node-kid:first-child::before { display: none; }
+.node-kid:last-child::after { display: none; }
+
+.node-kid-vline {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 18px;
+  background: #c9b078;
+}
+
+.node-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid #e6dcc3;
+  background: #fffdf8;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #6b5d4a;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.node-toggle:hover { border-color: #b9973b; color: #921f1f; }
+
+.node-toggle.expand {
+  background: #f6f1e3;
+  border-color: #e6dcc3;
+  color: #921f1f;
+}

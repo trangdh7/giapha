@@ -1,0 +1,17 @@
+@if (isAuthed) {
+  <div class="app-wrapper">
+    <app-header [isSidebarOpen]="isSidebarOpen" (sidebarToggle)="toggleSidebar()"></app-header>
+    <div class="app-body">
+      <div class="sidebar-wrapper">
+        <app-sidebar [isOpen]="isSidebarOpen" (close)="isSidebarOpen = false"></app-sidebar>
+      </div>
+      <main class="main-content">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+} @else {
+  <router-outlet />
+}
+
+<app-loading-overlay />

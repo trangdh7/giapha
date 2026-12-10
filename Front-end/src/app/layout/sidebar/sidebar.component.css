@@ -1,0 +1,196 @@
+/* ===== SIDEBAR (nền đỏ đồng bộ với header) ===== */
+:host {
+  display: block;
+  width: 252px;
+  height: 100%;
+  background: linear-gradient(180deg, var(--primary) 0%, #7a1717 100%);
+  box-shadow: 2px 0 14px -6px rgba(60, 10, 10, 0.45);
+  transition: width 0.22s ease;
+  overflow: hidden;
+}
+
+/* Chế độ thu gọn: chỉ hiển thị icon */
+:host(.rail) { width: 72px; }
+
+.mat-list.sidebar-list {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 12px;
+  background: transparent;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+:host(.rail) .mat-list.sidebar-list { padding: 16px 10px; }
+
+.mat-list.sidebar-list::-webkit-scrollbar { width: 5px; }
+.mat-list.sidebar-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+}
+.mat-list.sidebar-list::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
+
+/* ===== NAV ITEM ===== */
+.sidebar-list a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 550;
+  color: rgba(246, 241, 227, 0.9) !important;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+/* Material ép màu chữ tối lên label — bắt span kế thừa màu kem của link */
+.sidebar-list a span {
+  color: inherit !important;
+}
+
+.sidebar-list a mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  color: rgba(246, 241, 227, 0.7);
+  transition: color 0.18s ease, transform 0.18s ease;
+  flex-shrink: 0;
+}
+
+.sidebar-list a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff8ec !important;
+}
+
+.sidebar-list a:hover mat-icon {
+  color: #e7c873;
+}
+
+.sidebar-list a.active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fdf9ee !important;
+  font-weight: 700;
+}
+
+.sidebar-list a.active mat-icon {
+  color: #e7c873;
+}
+
+/* Nút thêm nhanh — viền vàng nét đứt cho nổi bật trên nền đỏ */
+.sidebar-list a.add-link {
+  margin-top: 8px;
+  border: 1.5px dashed rgba(231, 200, 115, 0.55);
+  background: rgba(185, 151, 59, 0.12);
+  color: #f3d98b !important;
+}
+
+.sidebar-list a.add-link mat-icon {
+  color: #e7c873;
+}
+
+.sidebar-list a.add-link:hover {
+  background: rgba(185, 151, 59, 0.22);
+  border-color: rgba(231, 200, 115, 0.85);
+  color: #ffe9b0 !important;
+}
+
+/* Thanh chỉ vàng bên trái item đang active */
+.sidebar-list a.active::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(185, 151, 59, 0.6);
+}
+
+/* ===== CHẾ ĐỘ RAIL (thu gọn chỉ icon) ===== */
+/* mat-list-item bị Material áp flex/padding riêng nên không dựa vào nó
+   để căn giữa: item trải hết ngang rail, icon neo tuyệt đối vào tâm */
+:host(.rail) .sidebar-list a {
+  display: block !important;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 12px 0 !important;
+  min-height: 44px;
+}
+
+:host(.rail) .sidebar-list a mat-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0 !important;
+}
+
+:host(.rail) .sidebar-list a > span { display: none; }
+
+:host(.rail) .admin-section h3 { display: none; }
+
+/* ===== ADMIN SECTION (ghim xuống đáy) ===== */
+.admin-section {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(246, 241, 227, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+:host(.rail) .admin-section { padding-top: 10px; }
+
+/* Badge đếm số đề xuất chờ duyệt: neo góc icon, không chiếm chỗ của label
+   (để inline badge đẩy label xuống 2 dòng làm vỡ hàng) */
+.sidebar-list a .badge {
+  position: absolute;
+  top: 7px;
+  left: 27px;
+  margin: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff !important;
+  font-size: 0.62rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px #7a1717;
+}
+
+/* Rail: thay vì ẩn span, badge nhỏ ghim góc phải item */
+:host(.rail) .sidebar-list a span.badge {
+  display: inline-flex !important;
+  position: absolute;
+  top: 6px;
+  left: auto;
+  right: 12px;
+  margin: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 0.62rem;
+}
+
+.admin-section h3 {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(246, 241, 227, 0.65) !important;
+  padding: 0 14px 8px;
+  margin: 0;
+}
+

@@ -1,0 +1,60 @@
+<div class="page-header">
+  <div>
+    <h1>Duyệt người mới</h1>
+    <p>Người do thành viên đề xuất — chờ admin xác nhận</p>
+  </div>
+  <div class="header-right">
+    @if (pending.length > 0) {
+      <span class="count-chip">{{ pending.length }} chờ duyệt</span>
+    }
+  </div>
+</div>
+
+@if (pending.length > 0) {
+  <div class="pending-list">
+    @for (p of pending; track p.MemberId) {
+      <div class="pending-card">
+        <div class="pc-avatar" [style.background]="genderColor(p)">
+          {{ initial(p) }}
+        </div>
+        <div class="pc-main">
+          <div class="pc-name">{{ p.FullName }}</div>
+          <div class="pc-sub">
+            Đề xuất bởi <strong>{{ p.CreatedByName || 'Thành viên' }}</strong>
+            @if (addedOn(p)) { · {{ addedOn(p) }} }
+          </div>
+        </div>
+        <div class="pc-meta">
+          <span class="chip">Đời {{ p.Generation != null ? p.Generation : '?' }}</span>
+          <span class="chip">{{ p.Gender }}</span>
+          @if (p.Occupation) {
+            <span class="chip">{{ p.Occupation }}</span>
+          }
+          @if (p.Address) {
+            <span class="chip">{{ p.Address }}</span>
+          }
+        </div>
+        <div class="pc-actions">
+          <a class="act-btn view" [routerLink]="['/person', 'detail', p.MemberId]" title="Xem chi tiết">
+            <mat-icon>visibility</mat-icon>
+            Xem
+          </a>
+          <button type="button" class="act-btn reject" (click)="reject(p)">
+            <mat-icon>close</mat-icon>
+            Từ chối
+          </button>
+          <button type="button" class="act-btn approve" (click)="approve(p)">
+            <mat-icon>check_circle</mat-icon>
+            Duyệt
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="empty-card">
+    <mat-icon>mark_email_read</mat-icon>
+    <p>Không có đề xuất nào chờ duyệt.</p>
+    <span>Khi thành viên thêm người mới, họ sẽ xuất hiện ở đây để admin xác nhận.</span>
+  </div>
+}

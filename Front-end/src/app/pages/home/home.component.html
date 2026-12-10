@@ -1,0 +1,215 @@
+<div class="home">
+  <div class="home-header">
+    <h1>Xin chào, {{ username }} 👋</h1>
+    <p>Đây là tổng quan gia phả của bạn</p>
+  </div>
+
+  <div class="stats-row">
+    <a routerLink="/family-tree" class="stat-card">
+      <div class="stat-icon red">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div>
+        <div class="stat-val">{{ totalMembers }}</div>
+        <div class="stat-label">Thành viên</div>
+      </div>
+    </a>
+    <a routerLink="/family-tree" class="stat-card">
+      <div class="stat-icon gold">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div>
+        <div class="stat-val">{{ totalGenerations }}</div>
+        <div class="stat-label">Thế hệ</div>
+      </div>
+    </a>
+    <a routerLink="/family-tree" class="stat-card">
+      <div class="stat-icon red">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div>
+        <div class="stat-val">{{ male }}</div>
+        <div class="stat-label">Nam</div>
+      </div>
+    </a>
+    <a routerLink="/family-tree" class="stat-card">
+      <div class="stat-icon gold">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div>
+        <div class="stat-val">{{ female }}</div>
+        <div class="stat-label">Nữ</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="gen-section">
+    <div class="section-header">
+      <h3>Gia phả theo đời</h3>
+      <a routerLink="/family-tree" class="view-all">Xem cây đầy đủ →</a>
+    </div>
+    @if (generations.length === 0) {
+      <div class="empty-box">
+        <p>Chưa có thành viên nào. Hãy thêm người đầu tiên!</p>
+      </div>
+    } @else {
+      <div class="gen-list">
+        @for (g of generations; track g.doi) {
+          <div class="gen-row">
+            <div class="gen-lbl">
+              <span class="gen-no">Đời {{ g.doi }}</span>
+              <span class="gen-count">{{ g.members.length }} người</span>
+            </div>
+            <div class="gen-chips">
+              @for (p of g.members; track p.MemberId) {
+                <a [routerLink]="['/person', 'detail', p.MemberId]" class="gen-chip">
+                  <span class="gc-avatar" [class.male]="p.Gender !== 'Nữ'" [class.female]="p.Gender === 'Nữ'">
+                    {{ p.FullName.charAt(0).toUpperCase() }}
+                  </span>
+                  <span class="gc-name">{{ p.FullName }}</span>
+                </a>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="events-section">
+    <div class="section-header">
+      <h3>Sự kiện sắp tới</h3>
+      @if (isAdmin) {
+        <button class="add-event" (click)="openEventForm()">+ Thêm</button>
+      }
+    </div>
+    @if (upcoming.length === 0) {
+      <div class="empty-box">
+        <p>Chưa có sự kiện nào sắp tới.</p>
+      </div>
+    } @else {
+      <div class="event-list">
+        @for (u of upcoming; track u.row.EventId) {
+          <div class="event-item">
+            <span class="ev-chip" [attr.data-type]="u.row.EventType">{{ typeLabel(u.row.EventType) }}</span>
+            <div class="ev-main">
+              <span class="ev-title">
+                {{ u.row.Title }}
+                @if (showMemberLink(u)) {
+                  <a [routerLink]="['/person', 'detail', u.row.MemberId]" class="ev-member">· {{ u.row.MemberName }}</a>
+                }
+              </span>
+              <span class="ev-sub">
+                {{ u.when }}@if (u.extra) { · {{ u.extra }} }
+              </span>
+            </div>
+            <span class="ev-days">{{ daysLabel(u) }}</span>
+            @if (isAdmin) {
+              <button class="ev-del" title="Xoá sự kiện" (click)="removeEvent(u.row)">×</button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (isAdmin) {
+    <div class="audit-section">
+      <div class="section-header">
+        <h3>Hoạt động gần đây</h3>
+        <span class="audit-sub">Chỉ admin thấy</span>
+      </div>
+      @if (audits.length === 0) {
+        <div class="empty-box">
+          <p>Chưa có hoạt động nào.</p>
+        </div>
+      } @else {
+        <div class="audit-list">
+          @for (a of audits; track a.LogId) {
+            <div class="audit-item">
+              <span class="ai-dot" [class.write]="a.Action !== 'logout'"></span>
+              <div class="ai-body">
+                <span class="ai-who">{{ a.UserFullName || a.Username }}</span>
+                <span class="ai-detail">{{ a.Detail }}</span>
+              </div>
+              <span class="ai-time">{{ timeOf(a) }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (showEventForm) {
+    <div class="modal-backdrop" (click)="closeEventForm()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <h3>Thêm sự kiện</h3>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Loại sự kiện</mat-label>
+          <mat-select [(ngModel)]="fType">
+            @for (t of eventTypes; track t.value) {
+              <mat-option [value]="t.value">{{ t.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Thành viên liên quan (không bắt buộc)</mat-label>
+          <mat-select [(ngModel)]="fMemberId" (selectionChange)="onEventMemberChange()">
+            <mat-option [value]="null">— Không —</mat-option>
+            @for (m of memberOptions; track m.id) {
+              <mat-option [value]="m.id">{{ m.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Tiêu đề</mat-label>
+          <input matInput [(ngModel)]="fTitle" maxlength="200" />
+        </mat-form-field>
+
+        @if (fType === 'gio') {
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Tháng âm lịch</mat-label>
+              <mat-select [(ngModel)]="fLunarMonth">
+                @for (m of lunarMonths; track m) {
+                  <mat-option [value]="m">Tháng {{ m }}{{ fLeap ? ' nhuận' : '' }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Ngày âm lịch</mat-label>
+              <mat-select [(ngModel)]="fLunarDay">
+                @for (d of lunarDays; track d) {
+                  <mat-option [value]="d">{{ d }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <label class="leap-check">
+            <input type="checkbox" [(ngModel)]="fLeap" /> Tháng nhuận
+          </label>
+        } @else {
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Ngày</mat-label>
+            <input matInput [matDatepicker]="suKienPicker" [(ngModel)]="fDate" />
+            <mat-datepicker-toggle matIconSuffix [for]="suKienPicker" />
+            <mat-datepicker #suKienPicker />
+          </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Ghi chú</mat-label>
+          <input matInput [(ngModel)]="fNote" maxlength="500" />
+        </mat-form-field>
+
+        <div class="modal-actions">
+          <button class="m-btn ghost" (click)="closeEventForm()">Huỷ</button>
+          <button class="m-btn solid" (click)="saveEvent()">Lưu</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

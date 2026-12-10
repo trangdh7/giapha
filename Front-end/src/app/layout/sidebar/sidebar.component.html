@@ -1,0 +1,56 @@
+<mat-list class="sidebar-list">
+  <a mat-list-item routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" title="Trang chủ">
+    <mat-icon matListItemIcon>home</mat-icon>
+    @if (isOpen) {
+      <span matListItemTitle>Trang chủ</span>
+    }
+  </a>
+  <a mat-list-item routerLink="/family-tree" routerLinkActive="active" title="Cây gia phả">
+    <mat-icon matListItemIcon>account_tree</mat-icon>
+    @if (isOpen) {
+      <span matListItemTitle>Cây gia phả</span>
+    }
+  </a>
+  <a mat-list-item routerLink="/search" routerLinkActive="active" title="Tìm kiếm">
+    <mat-icon matListItemIcon>search</mat-icon>
+    @if (isOpen) {
+      <span matListItemTitle>Tìm kiếm</span>
+    }
+  </a>
+  @if (canAddMember) {
+    <a mat-list-item class="add-link" routerLink="/person/new" title="Thêm người mới">
+      <mat-icon matListItemIcon>person_add</mat-icon>
+      @if (isOpen) {
+        <span matListItemTitle>Thêm người mới</span>
+      }
+    </a>
+  }
+  @if (auth.isAdmin()) {
+    <mat-action-list class="admin-section">
+      @if (isOpen) {
+        <h3 mat-subheader>Quản trị</h3>
+      }
+      <a mat-list-item routerLink="/admin/users" routerLinkActive="active" title="Tài khoản">
+        <mat-icon matListItemIcon>manage_accounts</mat-icon>
+        @if (isOpen) {
+          <span matListItemTitle>Tài khoản</span>
+        }
+      </a>
+      <a mat-list-item routerLink="/admin/approval" routerLinkActive="active" title="Duyệt người mới">
+        <mat-icon matListItemIcon>fact_check</mat-icon>
+        @if (isOpen) {
+          <span matListItemTitle>Duyệt người mới</span>
+        }
+        @if (pendingCount > 0) {
+          <span class="badge">{{ pendingCount }}</span>
+        }
+      </a>
+      <a mat-list-item routerLink="/admin/settings" routerLinkActive="active" title="Cài đặt">
+        <mat-icon matListItemIcon>settings</mat-icon>
+        @if (isOpen) {
+          <span matListItemTitle>Cài đặt</span>
+        }
+      </a>
+    </mat-action-list>
+  }
+</mat-list>

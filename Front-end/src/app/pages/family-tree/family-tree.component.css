@@ -1,0 +1,93 @@
+:host {
+  display: block;
+  height: 100%;
+
+  --border: #e6dcc3;
+  --bg-card: #fffdf8;
+  --bg-page: #f6f1e3;
+  --text: #33261a;
+  --text2: #6b5d4a;
+  --text3: #a3987f;
+  --accent: #b9973b;
+}
+
+.page { display: flex; flex-direction: column; height: 100%; }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  width: 220px;
+}
+.search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(185,151,59,0.15); }
+.search svg { color: var(--text3); flex-shrink: 0; }
+.search input { border: none; outline: none; font-size: 0.85rem; font-family: inherit; width: 100%; color: var(--text); }
+.search input::placeholder { color: var(--text3); }
+
+.btns { display: flex; gap: 6px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  text-decoration: none;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn:active { transform: translateY(1px); }
+.btn-p { background: var(--accent); border-color: var(--accent); color: white; }
+/* Không đổi nền khi hover (chỉ cần giữ chữ trắng, chặn .btn:hover đổi màu chữ) */
+.btn-p:hover { background: var(--accent); border-color: var(--accent); color: white; }
+.btn-p:active { background: #8f7329; transform: translateY(1px); }
+
+/* Khung cây: căn giữa ngang nhưng dán lên đỉnh (không căn giữa dọc
+   để không留 khoảng trống phía trên); margin:auto giữ cuộn đúng
+   cả hai phía khi cây rộng hơn khung */
+.tree {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  overflow: auto;
+  background: var(--bg-page);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+}
+
+.tree-roots {
+  display: flex;
+  align-items: flex-start;
+  gap: 48px;
+  margin: 0 auto;
+  padding: 4px 0 24px;
+}
+
+.empty { margin: auto; text-align: center; padding: 60px; color: var(--text3); }
+
+@media (max-width: 640px) {
+  .toolbar { flex-wrap: wrap; }
+  .search { width: 100%; }
+  .btns { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .tree { padding: 14px; }
+}

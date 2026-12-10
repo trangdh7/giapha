@@ -1,0 +1,111 @@
+<app-back-button [to]="isEdit ? '/person/detail/' + personId : '/family-tree'"></app-back-button>
+
+<div class="form-container">
+  <div class="form-layout">
+    <mat-card class="form-card">
+      <mat-card-header>
+        <mat-card-title>{{ isEdit ? 'Sửa thông tin' : 'Thêm người mới' }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form class="person-form" (ngSubmit)="save()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Họ và tên</mat-label>
+            <input matInput [(ngModel)]="ten" name="ten" required />
+          </mat-form-field>
+
+          <div class="field-box">
+            <span class="gf-lbl">Giới tính</span>
+            <mat-radio-group [(ngModel)]="gioiTinh" name="gioiTinh" class="radio-group">
+              <mat-radio-button value="nam">Nam</mat-radio-button>
+              <mat-radio-button value="nu">Nữ</mat-radio-button>
+            </mat-radio-group>
+          </div>
+
+          <div class="field-box">
+            <span class="gf-lbl">Thế hệ (đời) *</span>
+            <div class="stepper">
+              <button type="button" class="step-btn" (click)="step(-1)" [disabled]="doi <= 1" aria-label="Giảm đời">
+                <mat-icon>remove</mat-icon>
+              </button>
+              <span class="step-val">{{ doi }}</span>
+              <button type="button" class="step-btn" (click)="step(1)" [disabled]="doi >= 10" aria-label="Tăng đời">
+                <mat-icon>add</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <app-person-picker label="Cha" [options]="fathers" [value]="fatherId" (valueChange)="onFatherChange($event)" />
+            <app-person-picker label="Mẹ" [options]="mothers" [value]="motherId" (valueChange)="onMotherChange($event)" />
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Ngày sinh</mat-label>
+              <input matInput [matDatepicker]="ngaySinhPicker" [max]="today" [(ngModel)]="ngaySinh" name="ngaySinh" />
+              <mat-datepicker-toggle matIconSuffix [for]="ngaySinhPicker" />
+              <mat-datepicker #ngaySinhPicker />
+              @if (ageHint) {
+                <mat-hint>{{ ageHint }}</mat-hint>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Ngày mất</mat-label>
+              <input matInput [matDatepicker]="ngayMatPicker" [(ngModel)]="ngayMat" name="ngayMat" />
+              <mat-datepicker-toggle matIconSuffix [for]="ngayMatPicker" />
+              <mat-datepicker #ngayMatPicker />
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Quê quán</mat-label>
+            <input matInput [(ngModel)]="queQuan" name="queQuan" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nơi ở hiện tại</mat-label>
+            <input matInput [(ngModel)]="noiOHienTai" name="noiOHienTai" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nghề nghiệp</mat-label>
+            <input matInput [(ngModel)]="ngheNghiep" name="ngheNghiep" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Ghi chú</mat-label>
+            <textarea matInput [(ngModel)]="ghiChu" name="ghiChu" rows="3"></textarea>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-button type="button" [routerLink]="isEdit ? '/person/detail/' + personId : '/family-tree'">
+              Huỷ
+            </button>
+            <button mat-raised-button color="primary" type="submit">
+              <mat-icon>save</mat-icon>
+              {{ isEdit ? 'Cập nhật' : 'Thêm' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <aside class="form-aside">
+      <div class="preview-card">
+        <div class="pv-avatar" [style.background]="avatarColor">
+          {{ previewInitial }}
+        </div>
+        <div class="pv-name">{{ ten.trim() || 'Chưa có tên' }}</div>
+        <div class="pv-meta">Đời {{ doi }} · {{ gioiTinh === 'nam' ? 'Nam' : 'Nữ' }}{{ age !== null ? ' · ' + age + ' tuổi' : '' }}</div>
+      </div>
+
+      <div class="tips-card">
+        <h4><mat-icon>lightbulb</mat-icon> Gợi ý</h4>
+        <ul>
+          <li>Chọn đúng <strong>đời</strong> để cây gia phả xếp đúng thế hệ.</li>
+          <li>Sau khi thêm, mở <strong>Cây gia phả</strong> để bổ sung vợ/chồng, cha mẹ, con cái.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>

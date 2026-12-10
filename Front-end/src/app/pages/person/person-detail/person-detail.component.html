@@ -1,0 +1,217 @@
+@if (person) {
+  <div class="person-detail">
+    <app-back-button to="/family-tree"></app-back-button>
+
+    <div class="detail-layout">
+    <div class="detail-card">
+      <div class="detail-card-header">
+        <div class="detail-avatar" [style.background]="genderColor(person)">
+          {{ initial }}
+        </div>
+        <div class="detail-header-info">
+          <h2>{{ person.ten }}</h2>
+          <p>{{ years }}</p>
+        </div>
+        <div class="detail-actions">
+          @if (canEdit) {
+            <a [routerLink]="['/person', 'detail', person.id, 'edit']" class="detail-action-btn" title="Sửa">
+              <mat-icon>edit</mat-icon>
+            </a>
+          }
+          @if (canDelete) {
+            <button class="detail-action-btn delete" title="Xoá" (click)="delete()">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <div class="detail-rows">
+          @if (person.queQuan) {
+            <div class="detail-row">
+              <div class="dr-lbl">Quê quán</div>
+              <div class="dr-val">{{ person.queQuan }}</div>
+            </div>
+          }
+          <div class="detail-row">
+            <div class="dr-lbl">Thế hệ</div>
+            <div class="dr-val">Đời {{ person.doi }}</div>
+          </div>
+          <div class="detail-row">
+            <div class="dr-lbl">Giới tính</div>
+            <div class="dr-val">{{ person.gioiTinh === 'nam' ? 'Nam' : 'Nữ' }}</div>
+          </div>
+          @if (person.noiOHienTai) {
+            <div class="detail-row">
+              <div class="dr-lbl">Nơi ở hiện tại</div>
+              <div class="dr-val">{{ person.noiOHienTai }}</div>
+            </div>
+          }
+          @if (person.ngheNghiep) {
+            <div class="detail-row">
+              <div class="dr-lbl">Nghề nghiệp</div>
+              <div class="dr-val">{{ person.ngheNghiep }}</div>
+            </div>
+          }
+          @if (age !== null) {
+            <div class="detail-row">
+              <div class="dr-lbl">{{ person.ngayMat ? 'Tuổi khi mất' : 'Tuổi' }}</div>
+              <div class="dr-val">{{ age }}</div>
+            </div>
+          }
+          @if (person.ghiChu) {
+            <div class="detail-row">
+              <div class="dr-lbl">Ghi chú</div>
+              <div class="dr-val">{{ person.ghiChu }}</div>
+            </div>
+          }
+        </div>
+
+      </div>
+    </div>
+
+    <aside class="relations-card">
+      @if (spouses.length > 0 || canAddSpouse) {
+        <div class="relations-section">
+          <h4>Vợ / Chồng{{ spouses.length > 1 ? ' (' + spouses.length + ')' : '' }}</h4>
+          <div class="relation-chips">
+            @for (s of spouses; track s.id) {
+              <span class="relation-chip spouse-chip">
+                <a [routerLink]="['/person', 'detail', s.id]" class="chip-name">
+                  <mat-icon [style.color]="genderColor(s)">favorite</mat-icon> {{ s.ten }}
+                </a>
+                @if (s.status) { <span class="chip-status">{{ s.status }}</span> }
+                @if (canEdit && s.marriageId) {
+                  <button class="chip-del" title="Xoá hôn nhân" (click)="removeMarriage(s)">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                }
+              </span>
+            }
+          </div>
+          @if (canAddSpouse) {
+            <button class="add-marriage" (click)="openMarriageForm()">
+              <mat-icon>favorite</mat-icon> Thêm vợ / chồng
+            </button>
+          }
+        </div>
+      }
+
+      @if (parents.length > 0 || canEdit) {
+        <div class="relations-section">
+          <h4>Cha Mẹ</h4>
+          <div class="relation-chips">
+            @for (p of parents; track p.id) {
+              <a [routerLink]="['/person', 'detail', p.id]" class="relation-chip">
+                <mat-icon [style.color]="genderColor(p)">person</mat-icon> {{ p.ten }}
+              </a>
+            }
+          </div>
+          @if (canEdit) {
+            <button class="add-marriage" (click)="openParentsForm()">
+              <mat-icon>family_restroom</mat-icon> {{ parents.length ? 'Sửa cha mẹ' : 'Thêm cha mẹ' }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (children.length > 0 || canAddChild) {
+        <div class="relations-section">
+          <h4>Con cái ({{ children.length }})</h4>
+          <div class="relation-chips">
+            @for (c of children; track c.id) {
+              <a [routerLink]="['/person', 'detail', c.id]" class="relation-chip">
+                <mat-icon [style.color]="genderColor(c)">person_add</mat-icon> {{ c.ten }}
+              </a>
+            }
+          </div>
+          @if (canAddChild) {
+            <button class="add-marriage" (click)="openChildForm()">
+              <mat-icon>person_add</mat-icon> Thêm con
+            </button>
+          }
+        </div>
+      }
+
+      @if (spouses.length === 0 && parents.length === 0 && children.length === 0) {
+        <div class="relations-empty">
+          <mat-icon>groups</mat-icon>
+          <p>Chưa có quan hệ nào được ghi nhận.</p>
+        </div>
+      }
+    </aside>
+
+    @if (dialog) {
+      <div class="modal-backdrop" (click)="closeDialog()">
+        <div class="modal" (click)="$event.stopPropagation()">
+          @switch (dialog) {
+            @case ('marriage') {
+              <h3>Ghi nhận hôn nhân — {{ person.ten }}</h3>
+              <app-person-picker label="Người kết hôn" [options]="spouseOptions" [(value)]="marriageBId" />
+              <p class="hint">Chỉ hiện người khác giới, đủ {{ MIN_MARRIAGE_AGE }} tuổi, chưa quá {{ MAX_ACTIVE_SPOUSES }} vợ/chồng và không phải họ hàng gần.</p>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Ngày kết hôn</mat-label>
+                  <input matInput [matDatepicker]="ngayKyHopPicker" [(ngModel)]="marriageDate" />
+                  <mat-datepicker-toggle matIconSuffix [for]="ngayKyHopPicker" />
+                  <mat-datepicker #ngayKyHopPicker />
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Trạng thái</mat-label>
+                  <mat-select [(ngModel)]="marriageStatus">
+                    @for (st of statuses; track st) {
+                      <mat-option [value]="st">{{ st }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Ghi chú</mat-label>
+                <input matInput [(ngModel)]="marriageNote" maxlength="300" />
+              </mat-form-field>
+
+              <div class="modal-actions">
+                <button class="m-btn ghost" (click)="closeDialog()">Huỷ</button>
+                <button class="m-btn solid" (click)="saveMarriage()">Lưu</button>
+              </div>
+            }
+            @case ('child') {
+              <h3>Thêm con — {{ person.ten }}</h3>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>{{ person.gioiTinh === 'nam' ? 'Mẹ của con' : 'Bố của con' }}</mat-label>
+                <mat-select [(ngModel)]="childOtherParentId" (selectionChange)="onOtherParentChange()">
+                  @for (sp of spouses; track sp.id) {
+                    <mat-option [value]="+sp.id">{{ sp.ten }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <app-person-picker label="Chọn người con" [options]="childOptions" [(value)]="childId" />
+              <p class="hint">Chọn người đã có trong gia phả (chưa có cha/mẹ phía này, nhỏ hơn bố/mẹ ít nhất {{ MIN_PARENT_GAP }} tuổi). Chưa có thì tạo mới.</p>
+              <div class="modal-actions">
+                <button class="m-btn ghost" (click)="createNewChild()">Tạo người mới</button>
+                <button class="m-btn ghost" (click)="closeDialog()">Huỷ</button>
+                <button class="m-btn solid" (click)="saveChild()">Lưu</button>
+              </div>
+            }
+            @case ('parents') {
+              <h3>Cha mẹ — {{ person.ten }}</h3>
+              <app-person-picker label="Cha" [options]="fatherOptions" [value]="editFatherId" (valueChange)="onParentPicked('father', $event)" />
+              <app-person-picker label="Mẹ" [options]="motherOptions" [value]="editMotherId" (valueChange)="onParentPicked('mother', $event)" />
+              <p class="hint">Đời của {{ person.ten }} (và con cháu) sẽ tự dịch theo đời của cha/mẹ.</p>
+              <div class="modal-actions">
+                <button class="m-btn ghost" (click)="closeDialog()">Huỷ</button>
+                <button class="m-btn solid" (click)="saveParents()">Lưu</button>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+    </div>
+  </div>
+} @else {
+  <div class="search-no-result">Không tìm thấy người này</div>
+}

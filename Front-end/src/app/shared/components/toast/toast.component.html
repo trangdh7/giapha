@@ -1,0 +1,12 @@
+<div class="toast" [class]="'toast toast-' + type">
+  <div class="toast-icon">
+    <mat-icon>{{ icon }}</mat-icon>
+  </div>
+  <div class="toast-body">
+    <div class="toast-title">{{ title }}</div>
+    <div class="toast-msg">{{ message }}</div>
+  </div>
+  <button class="toast-close" type="button" (click)="close()" aria-label="Đóng">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>

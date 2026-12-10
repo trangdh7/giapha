@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build output & caches
+dist/
+.angular/
+out-tsc/
+coverage/
+
+# Secrets — không commit .env ở mọi cấp (giữ .env.example)
+.env
+
+# Logs & OS/editor junk
+npm-debug.log
+yarn-error.log
+.DS_Store
+Thumbs.db

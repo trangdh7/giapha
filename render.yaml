@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: gia-pha-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DB_SERVER
+        sync: false
+      - key: DB_NAME
+        value: GiaPha
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_PORT
+        value: "1433"
+      - key: DB_ENCRYPT
+        value: "true"
+      - key: DB_TRUST_CERT
+        value: "false"
+      - key: DB_SKIP_CREATE
+        value: "true"
+      - key: CORS_ORIGIN
+        sync: false
