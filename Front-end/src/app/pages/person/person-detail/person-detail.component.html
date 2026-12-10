@@ -13,7 +13,7 @@
   </header>
 
   <main class="pd-content">
-    <section class="pd-profile">
+    <section class="pd-profile" [class.dead]="person.ngayMat">
       <div class="pd-avatar" [style.background]="genderColor(person)">{{ initial }}</div>
       <h2 class="pd-name">{{ person.ten }}</h2>
       <p class="pd-sub">{{ subLine }}</p>
@@ -76,7 +76,7 @@
         <div class="pd-empty">Chưa có thông tin vợ / chồng</div>
         }
         @for (s of spouses; track s.id) {
-        <div class="pd-person">
+        <div class="pd-person" [class.dead]="s.dead">
           <a class="pd-person-main" [routerLink]="['/person', 'detail', s.id]">
             <span class="pd-p-avatar" [style.background]="genderColor(s)">
               {{ initialOf(s) }}
@@ -106,7 +106,7 @@
         <div class="pd-empty">Chưa có thông tin cha mẹ</div>
         }
         @for (p of parents; track p.id) {
-        <a class="pd-person" [routerLink]="['/person', 'detail', p.id]">
+        <a class="pd-person" [class.dead]="p.ngayMat" [routerLink]="['/person', 'detail', p.id]">
           <span class="pd-p-avatar" [style.background]="genderColor(p)">
             {{ initialOf(p) }}
           </span>
@@ -130,15 +130,16 @@
       <div class="pd-empty">Chưa có thông tin con cái</div>
       }
       <div class="pd-couples">
-        @for (cp of couples; track cp.child.id) {
+        @for (cp of couples; track cp.child.id; let ci = $index) {
         <div class="pd-couple">
-          <a class="pd-member" [routerLink]="['/person', 'detail', cp.child.id]">
+          <a class="pd-member" [class.dead]="cp.child.ngayMat" [routerLink]="['/person', 'detail', cp.child.id]">
             <span class="pd-m-avatar" [style.background]="genderColor(cp.child)">{{ initialOf(cp.child) }}</span>
             <span class="pd-m-name">{{ cp.child.ten }}</span>
             <span class="pd-m-cap">{{ cp.child.gioiTinh === 'nam' ? 'Con trai' : 'Con gái' }}</span>
+            <span class="pd-birth" [class.first]="ci === 0">{{ ci + 1 }} · {{ ci === 0 ? 'Con cả' : 'Con thứ ' + (ci + 1) }}</span>
           </a>
           @if (cp.spouse) {
-          <a class="pd-member" [routerLink]="['/person', 'detail', cp.spouse.id]">
+          <a class="pd-member" [class.dead]="cp.spouse.dead" [routerLink]="['/person', 'detail', cp.spouse.id]">
             <span class="pd-m-avatar" [style.background]="genderColor(cp.spouse)">{{ initialOf(cp.spouse) }}</span>
             <span class="pd-m-name">{{ cp.spouse.ten }}</span>
             <span class="pd-m-cap">{{ cp.spouse.loai }}</span>
@@ -148,6 +149,40 @@
         }
       </div>
     </section>
+
+    @if (children.length > 0) {
+    <section class="pd-sec">
+      <div class="pd-sec-head">
+        <h4>Cháu chắt</h4>
+      </div>
+      <div class="pd-chips">
+        @for (c of chips; track c.level) {
+        <button class="pd-chip" [class.active]="genTab === c.level" (click)="genTab = c.level">
+          {{ c.label }} · Đời {{ c.gen }} ({{ c.count }})
+        </button>
+        }
+      </div>
+      @if (descGroups.length === 0) {
+      <div class="pd-empty">Chưa có thành viên đời {{ chips[genTab - 2].gen }}</div>
+      }
+      @for (g of descGroups; track g.childId) {
+      <div class="pd-branch">
+        <div class="pd-branch-head">Nhánh {{ $index + 1 }} · con của {{ g.childName }}</div>
+        @for (m of g.members; track m.id; let mi = $index) {
+        <a class="pd-desc-row" [class.dead]="m.dead" [routerLink]="['/person', 'detail', m.id]">
+          <span class="pd-desc-no">{{ mi + 1 }}</span>
+          <span class="pd-desc-av" [style.background]="genderColor(m)">{{ initialOf(m) }}</span>
+          <span class="pd-p-text">
+            <span class="pd-p-name">{{ m.ten }}</span>
+            <span class="pd-p-sub">{{ m.cap }}</span>
+          </span>
+        </a>
+        }
+      </div>
+      }
+      <a class="pd-tree-link" routerLink="/family-tree">Xem cả nhánh trên cây gia phả →</a>
+    </section>
+    }
   </main>
 
   @if (dialog) {

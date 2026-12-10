@@ -104,6 +104,14 @@
   margin-top: 2px;
 }
 
+/* Người đã mất: đổi nền kem nhạt giống card trên cây gia phả, không thêm chữ */
+.pd-profile.dead,
+.pd-person.dead,
+.pd-member.dead,
+.pd-desc-row.dead {
+  background: #f7f1e4;
+}
+
 
 .pd-stats {
   display: grid;
@@ -361,6 +369,116 @@
 .pd-m-cap {
   font-size: 0.68rem;
   color: var(--text-3);
+}
+
+/* ===== CHÁU CHẮT: chip đời, nhánh theo con, hàng cháu ===== */
+.pd-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.pd-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.pd-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.pd-branch {
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.pd-branch-head {
+  background: #f8eec9;
+  color: #77571c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 6px 12px;
+}
+
+.pd-desc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  color: inherit;
+}
+
+.pd-desc-row+.pd-desc-row {
+  border-top: 1px solid var(--border);
+}
+
+.pd-desc-no {
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  min-width: 12px;
+  text-align: center;
+}
+
+.pd-desc-av {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+/* Pill thứ tự con trên card cặp: con cả nền đỏ, các con sau nền kem */
+.pd-birth {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f3e3ae;
+  color: #77571c;
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+.pd-birth.first {
+  background: var(--primary);
+  color: #fff;
+}
+
+.pd-tree-link {
+  display: block;
+  width: 100%;
+  text-align: center;
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.pd-tree-link:hover {
+  background: var(--primary-light);
 }
 
 @media (max-width: 640px) {

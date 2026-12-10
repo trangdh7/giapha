@@ -1,6 +1,13 @@
-.node { display: flex; flex-direction: column; align-items: center; }
+.node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 
-.node-couple { display: flex; align-items: center; }
+.node-couple {
+  display: flex;
+  align-items: center;
+}
 
 /* Card rộng cố định: các cột con chia đều, đường nối không bị lệch */
 .nc-card {
@@ -24,6 +31,7 @@
   transform: translateY(-1px);
 }
 
+/* Người đã mất: chỉ đổi nền, không thêm chữ (2026-12-10 user bắt bỏ text/pill vì tốn chỗ) */
 .nc-card.dead { background: #f7f1e4; }
 
 .nc-av {
@@ -39,19 +47,51 @@
   flex-shrink: 0;
 }
 
-.nc-info { display: flex; flex-direction: column; min-width: 0; }
-.nc-name { font-weight: 600; font-size: 0.8rem; color: #33261a; overflow: hidden; text-overflow: ellipsis; }
-.nc-yrs { font-size: 0.68rem; color: #a3987f; }
+.nc-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 
-.nc-link { width: 18px; height: 2px; background: #c9b078; }
+.nc-name {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #33261a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nc-yrs {
+  font-size: 0.68rem;
+  color: #a3987f;
+}
+
+.nc-link {
+  width: 18px;
+  height: 2px;
+  background: #c9b078;
+}
 
 /* Các đoạn dọc đè lên đoạn ngang 2px để mối nối liền mạch, không hở */
-.node-vline { width: 2px; height: 18px; background: #c9b078; margin-bottom: -2px; }
-.node-vline.short { height: 10px; margin-bottom: 0; }
+.node-vline {
+  width: 2px;
+  height: 18px;
+  background: #c9b078;
+  margin-bottom: -2px;
+}
+
+.node-vline.short {
+  height: 10px;
+  margin-bottom: 0;
+}
 
 /* Gap nhỏ giữa các cột con: cột sát nhau khiến viền hai card liền thành
    một đường dọc (2026-12-10) */
-.node-kids { display: flex; align-items: flex-start; gap: 3px; }
+.node-kids {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+}
 
 .node-kid {
   position: relative;
@@ -72,10 +112,24 @@
   height: 2px;
   background: #c9b078;
 }
-.node-kid::before { left: -12px; width: calc(50% + 12px); }
-.node-kid::after { right: -12px; width: calc(50% + 12px); }
-.node-kid:first-child::before { display: none; }
-.node-kid:last-child::after { display: none; }
+
+.node-kid::before {
+  left: -12px;
+  width: calc(50% + 12px);
+}
+
+.node-kid::after {
+  right: -12px;
+  width: calc(50% + 12px);
+}
+
+.node-kid:first-child::before {
+  display: none;
+}
+
+.node-kid:last-child::after {
+  display: none;
+}
 
 .node-kid-vline {
   position: absolute;
@@ -104,7 +158,10 @@
   transition: all 0.15s;
 }
 
-.node-toggle:hover { border-color: #b9973b; color: #921f1f; }
+.node-toggle:hover {
+  border-color: #b9973b;
+  color: #921f1f;
+}
 
 .node-toggle.expand {
   background: #f6f1e3;

@@ -79,6 +79,22 @@ export class PersonDetailComponent implements OnInit {
   // Con dâu / con rể: suy ra từ vợ/chồng của các con, không cần nhập tay
   inLaws: InLawView[] = [];
 
+  // Cháu chắt: nhóm theo nhánh của từng người con (thứ tự năm sinh),
+  // genTab chọn đời hiển thị: 2 = cháu, 3 = chắt, 4 = chít
+  genTab = 2;
+  private descBranches = new Map<number, DescBranch[]>();
+  private descCounts: Record<number, number> = { 2: 0, 3: 0, 4: 0 };
+
+  get chips(): { level: number; label: string; gen: number; count: number }[] {
+    const base = this.person?.doi ?? 1;
+    const names: Record<number, string> = { 2: 'Cháu', 3: 'Chắt', 4: 'Chít' };
+    return [2, 3, 4].map(lv => ({ level: lv, label: names[lv], gen: base + lv, count: this.descCounts[lv] }));
+  }
+
+  get descGroups(): DescBranch[] {
+    return this.descBranches.get(this.genTab) ?? [];
+  }
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -112,6 +128,7 @@ export class PersonDetailComponent implements OnInit {
       gioiTinh: sp.Gender === 'Nữ' ? 'nu' : 'nam',
       marriageId: sp.MarriageId ?? null,
       status: sp.Status ?? null,
+      dead: sp.DeathYear != null,
     }));
 
     this.fatherId = d.profile.FatherId ?? null;
@@ -124,12 +141,18 @@ export class PersonDetailComponent implements OnInit {
       this.parents.push({ id: String(d.profile.MotherId), ten: d.profile.MotherName, gioiTinh: 'nu', doi: 1 });
     }
 
-    this.children = d.children.map(c => ({
-      id: String(c.MemberId),
-      ten: c.FullName,
-      gioiTinh: c.Gender === 'Nữ' ? 'nu' : 'nam',
-      doi: c.Generation ?? 1,
-    }));
+    // Con cả / con thứ 2… = năm sinh tăng dần, không rõ năm sinh xếp cuối
+    this.children = d.children
+      .slice()
+      .sort((a, b) => (a.BirthYear ?? 9999) - (b.BirthYear ?? 9999))
+      .map(c => ({
+        id: String(c.MemberId),
+        ten: c.FullName,
+        gioiTinh: c.Gender === 'Nữ' ? 'nu' : 'nam',
+        doi: c.Generation ?? 1,
+        ngaySinh: c.BirthYear != null ? `${c.BirthYear}-01-01` : undefined,
+        ngayMat: c.DeathYear != null ? String(c.DeathYear) : undefined,
+      }));
   }
 
   // Adapter: Members profile => Person view model cho template
@@ -185,7 +208,11 @@ export class PersonDetailComponent implements OnInit {
           this.fill(d);
           // Suy ra con dâu/con rể từ hôn nhân của các con
           this.members.getTree().subscribe({
-            next: (t) => this.computeInLaws(d.children, t),
+            next: (t) => {
+              this.computeInLaws(d.children, t);
+              this.computeDesc(t);
+              this.enrichParentsDead(t);
+            },
             error: () => {},
           });
         },
@@ -212,9 +239,74 @@ export class PersonDetailComponent implements OnInit {
         gioiTinh: isNu ? 'nu' : 'nam',
         loai: isNu ? 'Con dâu' : 'Con rể',
         sub: `${isNu ? 'Vợ' : 'Chồng'} của ${c.FullName}`,
+        dead: sp.DeathYear != null,
       });
     }
     this.inLaws = out;
+  }
+
+  // Payload detail chỉ có tên cha/mẹ, không có năm mất — lấy bù từ cây
+  private enrichParentsDead(t: TreeData): void {
+    const map = this.byId(t);
+    for (const p of this.parents) {
+      p.ngayMat = map.get(Number(p.id))?.DeathYear != null
+        ? String(map.get(Number(p.id))!.DeathYear)
+        : undefined;
+    }
+  }
+
+  // Duyệt từ người đang xem xuống từng đời; tại mỗi đời, nhóm thành viên
+  // theo cha/mẹ TRỰC TIẾP của từng người để nhãn nhánh "con của X" khớp
+  // với thế hệ đang hiển thị (đời 3: con của con người xem → cháu; đời 4:
+  // con của cháu → chắt; đời 5 likewise)
+  private computeDesc(t: TreeData): void {
+    const map = this.byId(t);
+    const kidsOf = (id: number): TreeMember[] =>
+      t.members.filter(m => m.FatherId === id || m.MotherId === id);
+    const byBirth = (a: TreeMember, b: TreeMember): number =>
+      (a.BirthYear ?? 9999) - (b.BirthYear ?? 9999) || a.FullName.localeCompare(b.FullName);
+    const capOf = (lv: number, m: TreeMember): string => {
+      const loai = lv === 2 ? 'Cháu' : lv === 3 ? 'Chắt' : 'Chít';
+      return `${loai} ${m.Gender === 'Nữ' ? 'gái' : 'trai'}${m.BirthYear != null ? ` · sinh ${m.BirthYear}` : ''}`;
+    };
+    const branches = new Map<number, DescBranch[]>();
+    const counts: Record<number, number> = { 2: 0, 3: 0, 4: 0 };
+    const personId = Number(this.person?.id);
+    let frontier = kidsOf(personId).sort(byBirth); // đời 1 so với người đang xem
+    for (const lv of [2, 3, 4]) {
+      const next: TreeMember[] = [];
+      for (const m of frontier) next.push(...kidsOf(m.MemberId));
+      frontier = next.sort(byBirth);
+      counts[lv] = frontier.length;
+      const byParent = new Map<number, DescBranch>();
+      for (const m of frontier) {
+        const pid = m.FatherId ?? m.MotherId;
+        if (pid == null) continue;
+        let br = byParent.get(pid);
+        if (!br) {
+          br = { childId: pid, childName: map.get(pid)?.FullName ?? 'Chưa rõ cha mẹ', members: [] };
+          byParent.set(pid, br);
+        }
+        br.members.push({
+          id: String(m.MemberId),
+          ten: m.FullName,
+          gioiTinh: m.Gender === 'Nữ' ? 'nu' : 'nam',
+          cap: capOf(lv, m),
+          dead: m.DeathYear != null,
+        });
+      }
+      // Nhánh sắp theo năm sinh của cha/mẹ trực tiếp
+      branches.set(
+        lv,
+        [...byParent.values()].sort((a, b) => {
+          const ya = map.get(a.childId)?.BirthYear ?? 9999;
+          const yb = map.get(b.childId)?.BirthYear ?? 9999;
+          return ya - yb || a.childName.localeCompare(b.childName);
+        })
+      );
+    }
+    this.descBranches = branches;
+    this.descCounts = counts;
   }
 
   // ---- Quy tắc hiển thị ----
@@ -577,6 +669,7 @@ export interface SpouseView {
   gioiTinh: 'nam' | 'nu';
   marriageId: number | null;
   status: string | null;
+  dead: boolean;
 }
 
 export interface InLawView {
@@ -585,6 +678,19 @@ export interface InLawView {
   gioiTinh: 'nam' | 'nu';
   loai: string; // 'Con dâu' | 'Con rể'
   sub: string; // 'Vợ của X' | 'Chồng của X'
+  dead: boolean;
+}
+export interface DescBranch {
+  childId: number;
+  childName: string;
+  members: DescRow[];
+}
+export interface DescRow {
+  id: string;
+  ten: string;
+  gioiTinh: 'nam' | 'nu';
+  cap: string; // 'Cháu gái · sinh 1995'…
+  dead: boolean;
 }
 export interface SpouseCandidate {
   id: number;
