@@ -25,7 +25,7 @@ export function normalizeText(v: string): string {
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>{{ label }}</mat-label>
       <input matInput [placeholder]="placeholder" [matAutocomplete]="auto" [ngModel]="query" (ngModelChange)="onInput($event)" />
-      <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onSelected($event)">
+      <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="onSelected($event)">
         @for (o of filtered; track o.id) {
           <mat-option [value]="o.id">
             <div class="pp-title">{{ o.title }}</div>
@@ -54,6 +54,13 @@ export class PersonPickerComponent implements OnChanges {
   query = '';
   filtered: PickerOption[] = [];
 
+  // Material ghi value thô (id) vào input khi chọn option — map id sang tên để hiển thị
+  displayFn = (v: number | string | null): string => {
+    if (v == null) return '';
+    if (typeof v === 'number') return this.options.find(o => o.id === v)?.title ?? String(v);
+    return String(v);
+  };
+
   ngOnChanges(): void {
     const sel = this.value != null ? this.options.find(o => o.id === this.value) : undefined;
     if (sel) this.query = sel.title;
@@ -73,6 +80,9 @@ export class PersonPickerComponent implements OnChanges {
   }
 
   onInput(v: string): void {
+    // Material echo lại value thô (id) của option vừa chọn qua ngModelChange —
+    // không được coi là gõ mới nếu khớp đúng người đang chọn
+    if (this.value != null && String(this.value) === String(v).trim()) return;
     this.query = v;
     if (this.value != null) this.valueChange.emit(null); // gõ lại => phải chọn lại
     this.refilter();
@@ -80,7 +90,9 @@ export class PersonPickerComponent implements OnChanges {
 
   onSelected(e: MatAutocompleteSelectedEvent): void {
     const o = this.options.find(x => x.id === e.option.value);
-    this.query = o?.title ?? '';
-    this.valueChange.emit(o?.id ?? null);
+    if (!o) return;
+    this.valueChange.emit(o.id);
+    this.query = o.title;
+    this.refilter();
   }
 }

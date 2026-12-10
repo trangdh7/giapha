@@ -15,20 +15,25 @@
   overflow: hidden;
 }
 
+/* Padding expose qua biến để các trang muốn full-bleed (dải màu ra sát
+   mép nội dung) tính margin âm theo đúng padding hiện hành — nếu hardcode
+   -28/-32 thì trên mobile padding co lại, nội dung bị tràn dưới sidebar */
 .main-content {
   flex: 1;
   overflow-y: auto;
-  padding: 28px 32px;
+  --mc-pad-x: 32px;
+  --mc-pad-y: 28px;
+  padding: var(--mc-pad-y) var(--mc-pad-x);
 }
 
 @media (max-width: 900px) {
-  .main-content { padding: 20px; }
+  .main-content { --mc-pad-x: 20px; --mc-pad-y: 20px; }
 }
 
 @media (max-width: 768px) {
-  .main-content { padding: 16px 12px; }
+  .main-content { --mc-pad-x: 12px; --mc-pad-y: 16px; }
 }
 
 @media (max-width: 480px) {
-  .main-content { padding: 12px 8px; }
+  .main-content { --mc-pad-x: 8px; --mc-pad-y: 12px; }
 }

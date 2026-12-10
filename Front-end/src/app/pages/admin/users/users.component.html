@@ -104,25 +104,27 @@
               </mat-select>
             </mat-form-field>
           </div>
-          <button
-            type="button"
-            class="del-btn"
-            [class.unlocked]="!u.IsActive"
-            [title]="u.IsActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
-            (click)="toggleActive(u)"
-            [disabled]="isSelf(u)"
-          >
-            <mat-icon>{{ u.IsActive ? 'lock' : 'lock_open' }}</mat-icon>
-          </button>
-          <button
-            type="button"
-            class="del-btn delete"
-            title="Xóa tài khoản"
-            (click)="deleteUser(u)"
-            [disabled]="isSelf(u)"
-          >
-            <mat-icon>person_remove</mat-icon>
-          </button>
+          <div class="ur-actions">
+            <button
+              type="button"
+              class="del-btn"
+              [class.unlocked]="!u.IsActive"
+              [title]="u.IsActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
+              (click)="toggleActive(u)"
+              [disabled]="isSelf(u)"
+            >
+              <mat-icon>{{ u.IsActive ? 'lock' : 'lock_open' }}</mat-icon>
+            </button>
+            <button
+              type="button"
+              class="del-btn delete"
+              title="Xóa tài khoản"
+              (click)="deleteUser(u)"
+              [disabled]="isSelf(u)"
+            >
+              <mat-icon>person_remove</mat-icon>
+            </button>
+          </div>
         </div>
       }
     </mat-card>

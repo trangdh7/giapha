@@ -9,6 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule, MAT_DATE_FORMATS, DateAdapter } from '@angular/material/core';
 import { VI_DATE_FORMATS } from '../../../core/config/vi-date-formats';
@@ -17,12 +18,13 @@ import { BackButtonComponent } from '../../../shared/components/back-button/back
 import { PersonPickerComponent, PickerOption, normalizeText } from '../../../shared/components/person-picker/person-picker.component';
 import { ToastService } from '../../../core/services/toast.service';
 import { MemberService } from '../../../core/services/member.service';
+import { MarriageService } from '../../../core/services/marriage.service';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-person-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatRadioModule, MatSelectModule, MatDatepickerModule, MatNativeDateModule, RouterLink, BackButtonComponent, PersonPickerComponent],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatRadioModule, MatCheckboxModule, MatSelectModule, MatDatepickerModule, MatNativeDateModule, RouterLink, BackButtonComponent, PersonPickerComponent],
   providers: [
     { provide: MAT_DATE_FORMATS, useValue: VI_DATE_FORMATS },
     { provide: DateAdapter, useClass: ViDateAdapter }
@@ -39,9 +41,12 @@ export class PersonFormComponent implements OnInit {
   ngayMat: Date | null = null;
   // Ngày sinh không chọn quá ngày hiện tại
   readonly today = new Date();
-  // Dự phòng khi hồ sơ chỉ có năm (BirthYear/DeathYear) — giữ nguyên khi lưu
-  private birthYearOnly: number | null = null;
-  private deathYearOnly: number | null = null;
+  // Chế độ "chỉ nhớ năm": không biết ngày/tháng thì nhập mỗi năm
+  birthYearMode = false;
+  deathYearMode = false;
+  namSinh: number | null = null;
+  namMat: number | null = null;
+  readonly currentYear = new Date().getFullYear();
   gioiTinh: 'nam' | 'nu' = 'nam';
   doi = 1;
   queQuan = '';
@@ -52,12 +57,16 @@ export class PersonFormComponent implements OnInit {
   motherId: number | null = null;
   fathers: PickerOption[] = [];
   mothers: PickerOption[] = [];
+  // Thêm vợ/chồng mới cho người đã có: /person/new?spouseId=..
+  spouseId: number | null = null;
+  spouseName = '';
   private genById = new Map<number, number>();
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private members: MemberService,
+    private marriage: MarriageService,
     private auth: AuthService,
     private toast: ToastService
   ) {}
@@ -77,7 +86,15 @@ export class PersonFormComponent implements OnInit {
         this.mothers = others.filter(m => m.Gender === 'Nữ').map(opt);
         t.members.forEach(m => this.genById.set(m.MemberId, m.Generation ?? 0));
         if (!isEdit) {
-          if (this.fatherId != null || this.motherId != null) {
+          if (this.spouseId != null) {
+            // Thêm vợ/chồng cho người có sẵn: đời khớp với vợ/chồng, giới tính ngược lại
+            const sp = t.members.find(m => m.MemberId === this.spouseId);
+            if (sp) {
+              this.spouseName = sp.FullName;
+              this.gioiTinh = sp.Gender === 'Nữ' ? 'nam' : 'nu';
+              this.doi = sp.Generation ?? this.doi;
+            }
+          } else if (this.fatherId != null || this.motherId != null) {
             this.syncDoiFromParents();
           } else {
             const max = t.members.reduce((acc, m) => Math.max(acc, m.Generation ?? 0), 0);
@@ -99,8 +116,10 @@ export class PersonFormComponent implements OnInit {
           this.doi = p.Generation ?? 1;
           this.fatherId = p.FatherId ?? null;
           this.motherId = p.MotherId ?? null;
-          this.birthYearOnly = p.BirthDate ? null : p.BirthYear ?? null;
-          this.deathYearOnly = p.DeathDate ? null : p.DeathYear ?? null;
+          this.birthYearMode = !p.BirthDate && p.BirthYear != null;
+          this.deathYearMode = !p.DeathDate && p.DeathYear != null;
+          this.namSinh = this.birthYearMode ? p.BirthYear : null;
+          this.namMat = this.deathYearMode ? p.DeathYear : null;
           this.ngaySinh = this.parseDate(p.BirthDate);
           this.ngayMat = this.parseDate(p.DeathDate);
           this.queQuan = p.BirthPlace ?? '';
@@ -112,9 +131,16 @@ export class PersonFormComponent implements OnInit {
       });
     } else {
       // Thêm con từ trang chi tiết: /person/new?fatherId=..&motherId=..
+      // Thêm vợ/chồng mới: /person/new?spouseId=..
       this.fatherId = Number(qp.get('fatherId')) || null;
       this.motherId = Number(qp.get('motherId')) || null;
+      this.spouseId = Number(qp.get('spouseId')) || null;
     }
+  }
+
+  // Đã chọn cha/mẹ => đời khoá theo cha/mẹ + 1, không cho sửa thủ công
+  get doiLocked(): boolean {
+    return this.fatherId != null || this.motherId != null;
   }
 
   onFatherChange(id: number | null): void {
@@ -152,6 +178,13 @@ export class PersonFormComponent implements OnInit {
   }
 
   get age(): number | null {
+    if (this.birthYearMode || this.deathYearMode) {
+      const by = this.birthYearMode ? this.namSinh : this.ngaySinh?.getFullYear() ?? null;
+      const dy = this.deathYearMode ? this.namMat : this.ngayMat?.getFullYear() ?? null;
+      if (by == null) return null;
+      const a = (dy ?? this.currentYear) - by;
+      return a >= 0 ? a : null;
+    }
     if (!this.ngaySinh) return null;
     const b = this.ngaySinh;
     const end = this.ngayMat ?? new Date();
@@ -163,7 +196,7 @@ export class PersonFormComponent implements OnInit {
 
   get ageHint(): string {
     if (this.age === null) return '';
-    return this.ngayMat ? `${this.age} tuổi (khi mất)` : `${this.age} tuổi`;
+    return (this.ngayMat || (this.deathYearMode && this.namMat)) ? `${this.age} tuổi (khi mất)` : `${this.age} tuổi`;
   }
 
   save(): void {
@@ -171,14 +204,19 @@ export class PersonFormComponent implements OnInit {
       this.toast.error('Vui lòng nhập tên');
       return;
     }
+    const badYear = (y: number | null) => y != null && (!Number.isInteger(y) || y < 1000 || y > this.currentYear);
+    if ((this.birthYearMode && badYear(this.namSinh)) || (this.deathYearMode && badYear(this.namMat))) {
+      this.toast.error('Năm không hợp lệ');
+      return;
+    }
     const userId = Number(this.auth.getCurrentUser()?.id) || null;
     const payload: Record<string, unknown> = {
       FullName: this.ten.trim(),
       Gender: this.gioiTinh === 'nam' ? 'Nam' : 'Nữ',
-      BirthDate: this.fmtDate(this.ngaySinh),
-      BirthYear: this.ngaySinh ? this.ngaySinh.getFullYear() : this.birthYearOnly,
-      DeathDate: this.fmtDate(this.ngayMat),
-      DeathYear: this.ngayMat ? this.ngayMat.getFullYear() : this.deathYearOnly,
+      BirthDate: this.birthYearMode ? null : this.fmtDate(this.ngaySinh),
+      BirthYear: this.birthYearMode ? this.namSinh : this.ngaySinh ? this.ngaySinh.getFullYear() : null,
+      DeathDate: this.deathYearMode ? null : this.fmtDate(this.ngayMat),
+      DeathYear: this.deathYearMode ? this.namMat : this.ngayMat ? this.ngayMat.getFullYear() : null,
       Generation: this.doi,
       FatherId: this.fatherId,
       MotherId: this.motherId,
@@ -199,6 +237,24 @@ export class PersonFormComponent implements OnInit {
     } else {
       this.members.createMember({ ...payload, CreatedBy: userId }).subscribe({
         next: (r) => {
+          if (this.spouseId != null) {
+            // Đã tạo vợ/chồng mới => ghi nhận hôn nhân ngay
+            this.marriage
+              .create({
+                PersonAId: this.spouseId,
+                PersonBId: r.MemberId,
+                MarriageDate: null,
+                Status: 'Đang kết hôn',
+                Note: null,
+                CreatedBy: userId,
+              })
+              .subscribe({
+                next: () => this.toast.success('Đã thêm vợ/chồng và ghi nhận hôn nhân'),
+                error: () => this.toast.error('Đã thêm người nhưng chưa ghi nhận được hôn nhân'),
+              });
+            this.router.navigate(['/person', 'detail', this.spouseId]);
+            return;
+          }
           if (r.ApprovalStatus === 'choDuyet') {
             this.toast.success('Đã gửi đề xuất — chờ admin duyệt');
             this.router.navigate(['/family-tree']);

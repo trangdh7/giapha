@@ -119,6 +119,12 @@ export class HomeComponent implements OnInit {
     this.loadEvents();
   }
 
+  firstNameInitial(fullName: string): string {
+    const parts = (fullName ?? '').trim().split(/\s+/);
+    const last = parts[parts.length - 1] ?? '';
+    return last.charAt(0).toUpperCase();
+  }
+
   timeOf(a: AuditLogRow): string {
     return new Date(a.CreatedAt).toLocaleString('vi-VN', {
       hour12: false,

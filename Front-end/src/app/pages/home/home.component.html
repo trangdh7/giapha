@@ -16,7 +16,7 @@
     </a>
     <a routerLink="/family-tree" class="stat-card">
       <div class="stat-icon gold">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
       </div>
       <div>
         <div class="stat-val">{{ totalGenerations }}</div>
@@ -24,7 +24,7 @@
       </div>
     </a>
     <a routerLink="/family-tree" class="stat-card">
-      <div class="stat-icon red">
+      <div class="stat-icon blue">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </div>
       <div>
@@ -33,7 +33,7 @@
       </div>
     </a>
     <a routerLink="/family-tree" class="stat-card">
-      <div class="stat-icon gold">
+      <div class="stat-icon red">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </div>
       <div>
@@ -64,7 +64,7 @@
               @for (p of g.members; track p.MemberId) {
                 <a [routerLink]="['/person', 'detail', p.MemberId]" class="gen-chip">
                   <span class="gc-avatar" [class.male]="p.Gender !== 'Nữ'" [class.female]="p.Gender === 'Nữ'">
-                    {{ p.FullName.charAt(0).toUpperCase() }}
+                    {{ firstNameInitial(p.FullName) }}
                   </span>
                   <span class="gc-name">{{ p.FullName }}</span>
                 </a>

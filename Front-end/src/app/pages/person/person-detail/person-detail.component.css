@@ -1,61 +1,493 @@
-.spouse-chip .chip-name { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
-.spouse-chip .chip-name:hover { color: var(--primary); }
-.chip-status {
-  font-size: 0.7rem; color: var(--text-3);
-  border-left: 1px solid var(--border); padding-left: 6px;
+.pd {
+  /* margin âm full-bleed theo padding thật của .main-content (xem app.component.css),
+     không hardcode để mobile không bị tràn dưới sidebar */
+  margin: calc(-1 * var(--mc-pad-y, 28px)) calc(-1 * var(--mc-pad-x, 32px)) 0;
 }
-.chip-del {
-  border: none; background: transparent; padding: 0;
-  color: var(--text-3); cursor: pointer; display: flex;
-}
-.chip-del:hover { color: var(--danger); }
-.chip-del mat-icon { font-size: 14px; width: 14px; height: 14px; }
 
-.add-marriage {
-  display: inline-flex; align-items: center; gap: 6px;
-  margin-top: 10px; padding: 6px 12px;
-  border: 1.5px dashed var(--border); border-radius: 20px;
-  background: transparent; color: var(--text-3);
-  font-size: 0.8rem; font-weight: 600; font-family: inherit;
-  cursor: pointer; transition: all 0.15s;
+/* Dải kem đầu trang (bản Figma cập nhật 2026-12-10) */
+.pd-hero {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px 62px;
+  background: linear-gradient(180deg, #f7edd3 0%, #f1e0b7 100%);
 }
-.add-marriage:hover { border-color: var(--primary); color: var(--primary); }
-.add-marriage mat-icon { font-size: 14px; width: 14px; height: 14px; }
 
+.pd-hero-title {
+  color: var(--primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.pd-hero-side {
+  justify-self: end;
+  display: flex;
+  gap: 8px;
+}
+
+.pd-trash {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+}
+
+.pd-trash mat-icon {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+}
+
+/* Nút back dùng component chung — trên dải kem đổi sang tròn trắng, icon đỏ */
+.pd-hero ::ng-deep .bb-btn {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  border: none;
+  box-shadow: var(--shadow);
+  color: var(--primary);
+}
+
+.pd-hero ::ng-deep .bb-btn:hover {
+  color: var(--primary);
+  transform: none;
+}
+
+.pd-content {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px 56px;
+}
+
+.pd-profile {
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  margin-top: -40px;
+  padding: 0 22px 20px;
+  text-align: center;
+  display: flow-root;
+}
+
+.pd-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  margin: -32px auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.4rem;
+  box-shadow: 0 0 0 4px var(--bg), 0 4px 12px -4px rgba(40, 8, 8, 0.45);
+}
+
+.pd-name {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.pd-sub {
+  font-size: 0.78rem;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+
+
+.pd-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #f8eec9;
+  border-radius: 10px;
+  margin: 14px 0 12px;
+}
+
+.pd-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 6px;
+}
+
+.pd-stat+.pd-stat {
+  border-left: 1px solid rgba(185, 151, 59, 0.35);
+}
+
+.ps-lbl {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #9c7f2f;
+}
+
+.ps-val {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+/* Card "Thông tin chi tiết": 3 cột nghề nghiệp / quê quán / nơi ở + ô ghi chú nền kem */
+.pd-detail-card {
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+
+.pd-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.pd-d-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 14px;
+  min-width: 0;
+}
+
+.pd-d-col:first-child {
+  padding-left: 2px;
+}
+
+.pd-d-col+.pd-d-col {
+  border-left: 1px solid var(--border);
+}
+
+.pd-d-lbl {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.pd-d-val {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pd-note {
+  margin-top: 12px;
+  background: #f8eec9;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.pd-note p {
+  font-size: 0.8rem;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+
+/* Desktop: Vợ/chồng và Cha mẹ đặt cạnh nhau */
+.pd-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.pd-edit {
+  display: block;
+  width: 100%;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* ===== Các khối quan hệ ===== */
+.pd-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 24px 0 10px;
+}
+
+.pd-sec-head h4 {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.pd-add {
+  background: #f3e3ae;
+  color: #77571c;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Card người: vợ/chồng, cha mẹ */
+.pd-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+  color: inherit;
+}
+
+.pd-person-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+}
+
+.pd-p-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.pd-p-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+
+.pd-p-name {
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.pd-p-sub {
+  font-size: 0.7rem;
+  color: var(--text-3);
+}
+
+.pd-x {
+  color: var(--text-3);
+  display: inline-flex;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.pd-x:hover {
+  color: var(--danger);
+}
+
+.pd-x mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+/* Ô trống viền nét đứt */
+.pd-empty {
+  border: 1.5px dashed #d9c9a2;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 0.78rem;
+}
+
+/* Card cặp: con + dâu/r rể, mỗi người một hàng căn giữa */
+.pd-couples {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.pd-couple {
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pd-member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  color: inherit;
+}
+
+.pd-member+.pd-member {
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.pd-m-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.pd-m-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.pd-m-cap {
+  font-size: 0.68rem;
+  color: var(--text-3);
+}
+
+@media (max-width: 640px) {
+  /* Mobile: các cột xếp dọc, card cặp vẫn 2 cột như thiết kế */
+  .pd-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-d-col {
+    padding: 6px 2px;
+  }
+
+  .pd-d-col+.pd-d-col {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 560px) {
+  .pd-hero {
+    padding: 12px 14px 56px;
+  }
+
+  .pd-content {
+    padding: 0 14px 48px;
+  }
+}
+
+/* ===== MODAL GHI NHẬN HÔN NHÂN / THÊM CON / CHA MẸ ===== */
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 200;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
   background: rgba(51, 38, 26, 0.45);
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 16px;
 }
+
 .modal {
-  width: 100%; max-width: 440px;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 14px; box-shadow: 0 12px 40px rgba(51, 38, 26, 0.25);
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(51, 38, 26, 0.25);
   padding: 20px 22px;
 }
-.modal h3 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 14px; }
-.modal .full-width { width: 100%; }
-.modal .form-row { display: flex; gap: 12px; }
-.modal .form-row mat-form-field { flex: 1; min-width: 0; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
-.m-btn {
-  padding: 8px 16px; border-radius: 8px; font-size: 0.85rem;
-  font-weight: 600; cursor: pointer; font-family: inherit;
-  border: 1.5px solid var(--border); transition: all 0.15s;
+
+.modal h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 14px;
 }
-.m-btn.ghost { background: transparent; color: var(--text-2); }
-.m-btn.ghost:hover { border-color: var(--text-3); color: var(--text); }
-.m-btn.solid { background: var(--primary); border-color: var(--primary); color: white; }
-.m-btn.solid:hover { background: var(--danger); border-color: var(--danger); }
+
+.modal .full-width {
+  width: 100%;
+}
+
+.modal .form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.modal .form-row mat-form-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.m-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  border: 1.5px solid var(--border);
+  transition: all 0.15s;
+}
+
+.m-btn.ghost {
+  background: transparent;
+  color: var(--text-2);
+}
+
+.m-btn.ghost:hover {
+  border-color: var(--text-3);
+  color: var(--text);
+}
+
+.m-btn.solid {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.m-btn.solid:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.hint {
+  font-size: .75rem;
+  color: var(--text-muted, #8a7f6e);
+  margin: -8px 0 12px;
+}
 
 @media (max-width: 480px) {
-  .modal .form-row { flex-direction: column; }
-  .modal { padding: 16px; }
-}
-.cand-name { font-size: .9rem; line-height: 1.3; }
-.cand-gen { color: var(--text-muted, #8a7f6e); font-size: .8rem; }
-.cand-parents { font-size: .75rem; color: var(--text-muted, #8a7f6e); line-height: 1.2; }
+  .modal .form-row {
+    flex-direction: column;
+  }
 
-.hint { font-size: .75rem; color: var(--text-muted, #8a7f6e); margin: -8px 0 12px; }
-.modal-actions { flex-wrap: wrap; }
+  .modal {
+    padding: 16px;
+  }
+}

@@ -7,6 +7,12 @@
         <mat-card-title>{{ isEdit ? 'Sửa thông tin' : 'Thêm người mới' }}</mat-card-title>
       </mat-card-header>
       <mat-card-content>
+        @if (spouseName) {
+          <p class="spouse-banner">
+            <mat-icon>favorite</mat-icon>
+            Đang thêm vợ/chồng cho <strong>{{ spouseName }}</strong> — đời tự khớp, lưu xong tự ghi nhận hôn nhân.
+          </p>
+        }
         <form class="person-form" (ngSubmit)="save()">
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Họ và tên</mat-label>
@@ -16,22 +22,25 @@
           <div class="field-box">
             <span class="gf-lbl">Giới tính</span>
             <mat-radio-group [(ngModel)]="gioiTinh" name="gioiTinh" class="radio-group">
-              <mat-radio-button value="nam">Nam</mat-radio-button>
-              <mat-radio-button value="nu">Nữ</mat-radio-button>
+              <mat-radio-button value="nam" class="rb-nam">Nam</mat-radio-button>
+              <mat-radio-button value="nu" class="rb-nu">Nữ</mat-radio-button>
             </mat-radio-group>
           </div>
 
           <div class="field-box">
             <span class="gf-lbl">Thế hệ (đời) *</span>
             <div class="stepper">
-              <button type="button" class="step-btn" (click)="step(-1)" [disabled]="doi <= 1" aria-label="Giảm đời">
+              <button type="button" class="step-btn" (click)="step(-1)" [disabled]="doiLocked || doi <= 1" aria-label="Giảm đời">
                 <mat-icon>remove</mat-icon>
               </button>
               <span class="step-val">{{ doi }}</span>
-              <button type="button" class="step-btn" (click)="step(1)" [disabled]="doi >= 10" aria-label="Tăng đời">
+              <button type="button" class="step-btn" (click)="step(1)" [disabled]="doiLocked || doi >= 10" aria-label="Tăng đời">
                 <mat-icon>add</mat-icon>
               </button>
             </div>
+            @if (doiLocked) {
+              <span class="doi-lock-hint"><mat-icon>lock</mat-icon> Đời tự tính theo cha/mẹ</span>
+            }
           </div>
 
           <div class="form-row">
@@ -40,21 +49,44 @@
           </div>
 
           <div class="form-row">
-            <mat-form-field appearance="outline">
-              <mat-label>Ngày sinh</mat-label>
-              <input matInput [matDatepicker]="ngaySinhPicker" [max]="today" [(ngModel)]="ngaySinh" name="ngaySinh" />
-              <mat-datepicker-toggle matIconSuffix [for]="ngaySinhPicker" />
-              <mat-datepicker #ngaySinhPicker />
-              @if (ageHint) {
-                <mat-hint>{{ ageHint }}</mat-hint>
+            <div class="date-col">
+              @if (birthYearMode) {
+                <mat-form-field appearance="outline">
+                  <mat-label>Năm sinh</mat-label>
+                  <input matInput type="number" min="1000" [max]="currentYear" [(ngModel)]="namSinh" name="namSinh" />
+                  @if (ageHint) {
+                    <mat-hint>{{ ageHint }}</mat-hint>
+                  }
+                </mat-form-field>
+              } @else {
+                <mat-form-field appearance="outline">
+                  <mat-label>Ngày sinh</mat-label>
+                  <input matInput [matDatepicker]="ngaySinhPicker" [max]="today" [(ngModel)]="ngaySinh" name="ngaySinh" />
+                  <mat-datepicker-toggle matIconSuffix [for]="ngaySinhPicker" />
+                  <mat-datepicker #ngaySinhPicker />
+                  @if (ageHint) {
+                    <mat-hint>{{ ageHint }}</mat-hint>
+                  }
+                </mat-form-field>
               }
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Ngày mất</mat-label>
-              <input matInput [matDatepicker]="ngayMatPicker" [(ngModel)]="ngayMat" name="ngayMat" />
-              <mat-datepicker-toggle matIconSuffix [for]="ngayMatPicker" />
-              <mat-datepicker #ngayMatPicker />
-            </mat-form-field>
+              <mat-checkbox [(ngModel)]="birthYearMode" name="birthYearMode">Chỉ nhớ năm sinh</mat-checkbox>
+            </div>
+            <div class="date-col">
+              @if (deathYearMode) {
+                <mat-form-field appearance="outline">
+                  <mat-label>Năm mất</mat-label>
+                  <input matInput type="number" min="1000" [max]="currentYear" [(ngModel)]="namMat" name="namMat" />
+                </mat-form-field>
+              } @else {
+                <mat-form-field appearance="outline">
+                  <mat-label>Ngày mất</mat-label>
+                  <input matInput [matDatepicker]="ngayMatPicker" [(ngModel)]="ngayMat" name="ngayMat" />
+                  <mat-datepicker-toggle matIconSuffix [for]="ngayMatPicker" />
+                  <mat-datepicker #ngayMatPicker />
+                </mat-form-field>
+              }
+              <mat-checkbox [(ngModel)]="deathYearMode" name="deathYearMode">Chỉ nhớ năm mất</mat-checkbox>
+            </div>
           </div>
 
           <mat-form-field appearance="outline" class="full-width">

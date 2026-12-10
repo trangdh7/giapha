@@ -49,7 +49,9 @@
 .node-vline { width: 2px; height: 18px; background: #c9b078; margin-bottom: -2px; }
 .node-vline.short { height: 10px; margin-bottom: 0; }
 
-.node-kids { display: flex; align-items: flex-start; }
+/* Gap nhỏ giữa các cột con: cột sát nhau khiến viền hai card liền thành
+   một đường dọc (2026-12-10) */
+.node-kids { display: flex; align-items: flex-start; gap: 3px; }
 
 .node-kid {
   position: relative;

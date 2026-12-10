@@ -59,6 +59,11 @@
   box-shadow: 0 4px 10px -2px rgba(185, 151, 59, 0.5);
 }
 
+.stat-icon.blue {
+  background: linear-gradient(135deg, #7db8dd, #4d90bd);
+  box-shadow: 0 4px 10px -2px rgba(77, 144, 189, 0.45);
+}
+
 .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--text); line-height: 1; }
 .stat-label { font-size: 0.78rem; color: var(--text-2); margin-top: 3px; }
 

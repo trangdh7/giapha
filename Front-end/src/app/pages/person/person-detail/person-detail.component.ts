@@ -13,7 +13,7 @@ import { ViDateAdapter } from '../../../core/config/vi-date-adapter';
 import { BackButtonComponent } from '../../../shared/components/back-button/back-button.component';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
-import { MemberService, MemberDetail, MemberProfile, TreeData, TreeMember } from '../../../core/services/member.service';
+import { MemberService, MemberDetail, MemberProfile, MemberRow, TreeData, TreeMember } from '../../../core/services/member.service';
 import { MarriageService } from '../../../core/services/marriage.service';
 import { FeatureService } from '../../../core/services/feature.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -73,7 +73,11 @@ export class PersonDetailComponent implements OnInit {
   editFatherId: number | null = null;
   editMotherId: number | null = null;
 
-  readonly statuses = ['Đang kết hôn', 'Góa', 'Ly hôn'];
+  // Trạng thái hôn nhân ghi được khi ghi nhận/sửa (khớp CHECK của bảng Marriages)
+  readonly statuses = ['Đang kết hôn', 'Ly hôn', 'Mất'];
+
+  // Con dâu / con rể: suy ra từ vợ/chồng của các con, không cần nhập tay
+  inLaws: InLawView[] = [];
 
   constructor(
     private route: ActivatedRoute,
@@ -148,14 +152,69 @@ export class PersonDetailComponent implements OnInit {
     return p.gioiTinh === 'nam' ? '#64a9d4' : '#921f1f';
   }
 
+  initialOf(p: { ten: string }): string {
+    return p.ten.charAt(0).toUpperCase();
+  }
+
+  roleOf(s: SpouseView): string {
+    return s.gioiTinh === 'nam' ? 'Chồng' : 'Vợ';
+  }
+
+  get subLine(): string {
+    const p = this.person;
+    if (!p) return '';
+    const parts: string[] = [];
+    if (p.ngaySinh) parts.push(`Sinh năm ${p.ngaySinh.slice(0, 4)}`);
+    if (p.ngayMat) parts.push(`Mất năm ${p.ngayMat.slice(0, 4)}`);
+    return parts.length ? parts.join(' · ') : 'Chưa có thông tin';
+  }
+
+  // Mỗi con ghép với vợ/chồng đang kết hôn của người đó — hiển thị thành card cặp
+  get couples(): { child: Person; spouse?: InLawView }[] {
+    return this.children.map(c => ({
+      child: c,
+      spouse: this.inLaws.find(il => il.sub.endsWith(c.ten)),
+    }));
+  }
+
   load(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.members.getById(id).subscribe({
-        next: (d) => this.fill(d),
+        next: (d) => {
+          this.fill(d);
+          // Suy ra con dâu/con rể từ hôn nhân của các con
+          this.members.getTree().subscribe({
+            next: (t) => this.computeInLaws(d.children, t),
+            error: () => {},
+          });
+        },
         error: (e) => this.toast.fromError(e, 'Không tải được thành viên'),
       });
     }
+  }
+
+  private computeInLaws(children: MemberRow[], t: TreeData): void {
+    const map = this.byId(t);
+    const out: InLawView[] = [];
+    for (const c of children) {
+      const marr = t.marriages.find(
+        x => (x.PersonAId === c.MemberId || x.PersonBId === c.MemberId) && x.Status === this.ACTIVE
+      );
+      if (!marr) continue;
+      const spId = marr.PersonAId === c.MemberId ? marr.PersonBId : marr.PersonAId;
+      const sp = map.get(spId);
+      if (!sp) continue;
+      const isNu = sp.Gender === 'Nữ';
+      out.push({
+        id: String(spId),
+        ten: sp.FullName,
+        gioiTinh: isNu ? 'nu' : 'nam',
+        loai: isNu ? 'Con dâu' : 'Con rể',
+        sub: `${isNu ? 'Vợ' : 'Chồng'} của ${c.FullName}`,
+      });
+    }
+    this.inLaws = out;
   }
 
   // ---- Quy tắc hiển thị ----
@@ -281,6 +340,13 @@ export class PersonDetailComponent implements OnInit {
 
   closeDialog(): void {
     this.dialog = null;
+  }
+
+  // Vợ/chồng chưa có trong gia phả (con dâu, con rể…): tạo mới rồi tự ghi nhận hôn nhân
+  createNewSpouse(): void {
+    if (!this.person) return;
+    this.dialog = null;
+    this.router.navigate(['/person', 'new'], { queryParams: { spouseId: this.person.id } });
   }
 
   saveMarriage(): void {
@@ -511,6 +577,14 @@ export interface SpouseView {
   gioiTinh: 'nam' | 'nu';
   marriageId: number | null;
   status: string | null;
+}
+
+export interface InLawView {
+  id: string;
+  ten: string;
+  gioiTinh: 'nam' | 'nu';
+  loai: string; // 'Con dâu' | 'Con rể'
+  sub: string; // 'Vợ của X' | 'Chồng của X'
 }
 export interface SpouseCandidate {
   id: number;

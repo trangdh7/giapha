@@ -211,11 +211,18 @@
 .form-row {
   display: flex;
   gap: 20px;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .form-row mat-form-field {
   flex: 1;
+}
+
+.date-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
 
 /* Khung ô viền mô phỏng input cho các nhóm không phải MatFormFieldControl
@@ -243,6 +250,25 @@
 .radio-group {
   display: flex;
   gap: 20px;
+}
+
+/* Giới tính đồng bộ quy ước màu: Nam xanh, Nữ đỏ.
+   Theme Material đặt các biến --mdc-radio-* trên host .mat-mdc-radio-button,
+   nên ghi đè ngay trên host là đủ (biến thừa hưởng xuống vòng tròn bên trong). */
+.radio-group .rb-nam {
+  --mdc-radio-selected-icon-color: #64a9d4;
+  --mdc-radio-selected-hover-icon-color: #64a9d4;
+  --mdc-radio-selected-focus-icon-color: #64a9d4;
+  --mdc-radio-selected-pressed-icon-color: #64a9d4;
+  --mat-radio-checked-ripple-color: #64a9d4;
+}
+
+.radio-group .rb-nu {
+  --mdc-radio-selected-icon-color: var(--primary);
+  --mdc-radio-selected-hover-icon-color: var(--primary);
+  --mdc-radio-selected-focus-icon-color: var(--primary);
+  --mdc-radio-selected-pressed-icon-color: var(--primary);
+  --mat-radio-checked-ripple-color: var(--primary);
 }
 
 /* Stepper đời: cộng/trừ trong phạm vi 1–10 */
@@ -289,6 +315,42 @@
   font-weight: 700;
   color: var(--text);
   font-size: 0.95rem;
+}
+
+/* Đời bị khoá khi đã chọn cha/mẹ */
+.doi-lock-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.doi-lock-hint mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+}
+
+/* Dải thông báo khi thêm vợ/chồng mới cho người có sẵn */
+.spouse-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--primary-light);
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+.spouse-banner mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--primary);
 }
 
 .form-actions {
