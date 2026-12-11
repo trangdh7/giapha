@@ -55,12 +55,17 @@
         </div>
       </div>
 
+      @if (info) {
+        <div class="form-error" style="background:#eef3e8;color:#4a6330"><span>{{ info }}</span></div>
+      }
       @if (error) {
         <div class="form-error">
           <mat-icon>error</mat-icon>
           <span>{{ error }}</span>
         </div>
       }
+
+      <a href="javascript:void(0)" (click)="openForgot()" style="display:block;text-align:right;margin:-4px 0 10px;font-size:.85rem">Quên mật khẩu?</a>
 
       <button type="submit" class="btn-login" [disabled]="loading">
         <span>{{ loading ? 'Đang đăng nhập…' : 'Đăng nhập' }}</span>
@@ -81,3 +86,20 @@
     </form>
   </div>
 </div>
+
+@if (forgotOpen) {
+  <div class="fg-backdrop" (click)="forgotOpen = false">
+    <form class="fg-modal" (click)="$event.stopPropagation()" (ngSubmit)="submitForgot()">
+      <h3>Quên mật khẩu</h3>
+      <p>Nhập thông tin để quản trị viên nhận ra bạn và cấp lại mật khẩu.</p>
+      <input name="fgAccount" [(ngModel)]="fgAccount" placeholder="Tên đăng nhập hoặc email" autocomplete="off" />
+      <input name="fgName" [(ngModel)]="fgName" placeholder="Họ tên của bạn" autocomplete="off" />
+      <textarea name="fgNote" [(ngModel)]="fgNote" rows="2" placeholder="Ghi chú / số điện thoại để admin liên hệ (không bắt buộc)"></textarea>
+      @if (fgError) { <div class="fg-error">{{ fgError }}</div> }
+      <div class="fg-actions">
+        <button type="button" class="fg-btn" (click)="forgotOpen = false">Huỷ</button>
+        <button type="submit" class="fg-btn solid" [disabled]="fgBusy">{{ fgBusy ? 'Đang gửi…' : 'Gửi yêu cầu' }}</button>
+      </div>
+    </form>
+  </div>
+}

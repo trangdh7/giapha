@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import sql from 'mssql';
 import { getPool } from '../config/db';
+import { escapeHtml, notifyAdmins } from '../services/mailer';
 
 // Đăng nhập bằng username + mật khẩu (so khớp bcrypt hash trong DB)
 export const login = async (req: Request, res: Response, next: NextFunction) => {
@@ -56,12 +57,25 @@ export const logout = async (req: Request, res: Response) => {
   res.json({ ok: true });
 };
 
-// Đổi mật khẩu (hash bcrypt phía server)
+// Người dùng tự đổi mật khẩu: bắt buộc đúng mật khẩu hiện tại
 export const changePassword = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { userId, newPassword } = req.body || {};
-    if (!userId || !newPassword) {
-      res.status(400).json({ error: 'Thiếu userId hoặc mật khẩu mới' });
+    const { userId, oldPassword, newPassword } = req.body || {};
+    if (!userId || !oldPassword || !newPassword) {
+      res.status(400).json({ error: 'Thiếu mật khẩu hiện tại hoặc mật khẩu mới' });
+      return;
+    }
+    if (String(newPassword).length < 6) {
+      res.status(400).json({ error: 'Mật khẩu mới tối thiểu 6 ký tự' });
+      return;
+    }
+    const cur = await getPool()
+      .request()
+      .input('id', sql.Int, Number(userId))
+      .query('SELECT PasswordHash FROM dbo.Users WHERE UserId = @id AND IsActive = 1');
+    const hashNow = cur.recordset[0]?.PasswordHash;
+    if (!hashNow || !(await bcrypt.compare(String(oldPassword), hashNow))) {
+      res.status(400).json({ error: 'Mật khẩu hiện tại không đúng' });
       return;
     }
     const hash = await bcrypt.hash(String(newPassword), 10);
@@ -74,4 +88,34 @@ export const changePassword = async (req: Request, res: Response, next: NextFunc
   } catch (e) {
     next(e);
   }
+};
+
+// Quên mật khẩu/tài khoản: báo cho admin qua mail. Luôn trả ok để không lộ username có tồn tại hay không.
+export const forgot = async (req: Request, res: Response) => {
+  try {
+    const q = String(req.body?.username || req.body?.contact || '').trim().slice(0, 100);
+    const fullName = String(req.body?.fullName || '').trim().slice(0, 100);
+    const note = String(req.body?.note || '').trim().slice(0, 500);
+    const extra =
+      (fullName ? `<p>Họ tên người gửi khai báo: <b>${escapeHtml(fullName)}</b></p>` : '') +
+      (note ? `<p>Ghi chú / cách liên hệ: ${escapeHtml(note)}</p>` : '');
+    if (q) {
+      const r = await getPool()
+        .request()
+        .input('q', sql.NVarChar(100), q)
+        .query('SELECT TOP 1 UserId, Username, FullName FROM dbo.Users WHERE Username = @q OR Email = @q');
+      const u = r.recordset[0];
+      void notifyAdmins(
+        'Yêu cầu cấp lại mật khẩu - Gia Phả',
+        u
+          ? `<p>Người dùng <b>${escapeHtml(u.FullName)}</b> (@${escapeHtml(u.Username)}) yêu cầu cấp lại mật khẩu.</p>
+             ${extra}
+             <p>Vào mục Tài khoản và bấm "Cấp lại mật khẩu" cho người này.</p>`
+          : `<p>Có người nhập "<b>${escapeHtml(q)}</b>" vào mục quên mật khẩu nhưng không khớp tài khoản nào (có thể họ quên cả tên đăng nhập).</p>${extra}`
+      );
+    }
+  } catch (e) {
+    console.error('[forgot]', (e as Error)?.message);
+  }
+  res.json({ ok: true });
 };

@@ -34,7 +34,18 @@
 
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Mật khẩu</mat-label>
-            <input matInput type="password" autocomplete="new-password" [(ngModel)]="matKhau" name="matKhau" required />
+            <input matInput [type]="showPw ? 'text' : 'password'" autocomplete="new-password" [(ngModel)]="matKhau" name="matKhau" required />
+            <button mat-icon-button matSuffix type="button" matTooltip="Tạo mật khẩu ngẫu nhiên" (click)="generatePassword()">
+              <mat-icon>autorenew</mat-icon>
+            </button>
+            <button mat-icon-button matSuffix type="button" [matTooltip]="showPw ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" (click)="showPw = !showPw">
+              <mat-icon>{{ showPw ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email (để gửi mật khẩu / thông báo)</mat-label>
+            <input matInput type="email" [(ngModel)]="email" name="email" autocomplete="off" />
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="full-width">
@@ -90,6 +101,7 @@
               @if (u.MemberName) {
                 · {{ u.MemberName }}
               }
+              · {{ u.Email || 'chưa có email' }}
             </div>
           </div>
           <div class="ur-role">
@@ -105,11 +117,17 @@
             </mat-form-field>
           </div>
           <div class="ur-actions">
+            <button type="button" class="del-btn" matTooltip="Sửa email" (click)="editEmail(u)">
+              <mat-icon>mail</mat-icon>
+            </button>
+            <button type="button" class="del-btn" matTooltip="Cấp lại mật khẩu" (click)="resetPassword(u)" [disabled]="isSelf(u)">
+              <mat-icon>lock_reset</mat-icon>
+            </button>
             <button
               type="button"
               class="del-btn"
               [class.unlocked]="!u.IsActive"
-              [title]="u.IsActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
+              [matTooltip]="u.IsActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
               (click)="toggleActive(u)"
               [disabled]="isSelf(u)"
             >
@@ -118,7 +136,7 @@
             <button
               type="button"
               class="del-btn delete"
-              title="Xóa tài khoản"
+              matTooltip="Xóa tài khoản"
               (click)="deleteUser(u)"
               [disabled]="isSelf(u)"
             >
@@ -145,3 +163,31 @@
     </mat-card>
   </div>
 </div>
+
+@if (emailTarget) {
+  <div class="um-backdrop" (click)="closeEmailModal()">
+    <form class="um-modal" (click)="$event.stopPropagation()" (ngSubmit)="saveEmail()">
+      <h3>Email của {{ emailTarget.FullName }}</h3>
+      <p>Dùng để gửi mật khẩu tạm và thông báo. Để trống để xoá email.</p>
+      <input type="email" name="email" [(ngModel)]="emailValue" placeholder="vd: nguyenvana@gmail.com" autocomplete="off" autofocus />
+      <div class="um-actions">
+        <button type="button" class="um-btn" (click)="closeEmailModal()">Huỷ</button>
+        <button type="submit" class="um-btn solid" [disabled]="emailBusy">{{ emailBusy ? 'Đang lưu…' : 'Lưu' }}</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (tempInfo) {
+  <div class="um-backdrop" (click)="tempInfo = null">
+    <div class="um-modal" (click)="$event.stopPropagation()">
+      <h3>Mật khẩu tạm</h3>
+      <p>Tài khoản <b>&#64;{{ tempInfo.username }}</b> chưa có email. Hãy báo mật khẩu này cho người dùng, họ nên đổi lại ngay sau khi đăng nhập.</p>
+      <div class="um-temp">{{ tempInfo.password }}</div>
+      <div class="um-actions">
+        <button type="button" class="um-btn" (click)="copyTemp()">Sao chép</button>
+        <button type="button" class="um-btn solid" (click)="tempInfo = null">Đóng</button>
+      </div>
+    </div>
+  </div>
+}

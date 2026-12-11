@@ -429,3 +429,29 @@
     padding: 32px 24px;
   }
 }
+
+.fg-backdrop {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(40, 20, 10, 0.5);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.fg-modal {
+  width: 100%; max-width: 400px; background: #fffdf8; border-radius: 16px;
+  padding: 22px; display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+.fg-modal h3 { margin: 0; font-size: 1.15rem; color: #6b1a1a; }
+.fg-modal p { margin: 0; font-size: 0.88rem; color: #6b5d4b; }
+.fg-modal input, .fg-modal textarea {
+  padding: 11px 12px; border: 1px solid #d9cfba; border-radius: 10px;
+  font: inherit; background: #fff; outline: none; resize: vertical;
+}
+.fg-modal input:focus, .fg-modal textarea:focus { border-color: #a52a2a; }
+.fg-error { color: #b3261e; font-size: 0.85rem; }
+.fg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.fg-btn {
+  padding: 9px 16px; border-radius: 10px; border: 1px solid #d9cfba;
+  background: transparent; cursor: pointer; font: inherit; font-weight: 600;
+}
+.fg-btn.solid { background: #a52a2a; border-color: #a52a2a; color: #fff; }
+.fg-btn:disabled { opacity: 0.6; cursor: default; }

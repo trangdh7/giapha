@@ -6,3 +6,4 @@ export const authRoutes = Router();
 authRoutes.post('/login', c.login);
 authRoutes.post('/logout', c.logout);
 authRoutes.post('/change-password', c.changePassword);
+authRoutes.post('/forgot', c.forgot);

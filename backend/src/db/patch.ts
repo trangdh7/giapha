@@ -19,6 +19,18 @@ export async function applyPatch(): Promise<void> {
     console.log('Patch: thêm cột ApprovalStatus vào dbo.Members');
   }
 
+  // Patch 1b: thêm cột Email cho Users (gửi mật khẩu tạm / thông báo)
+  const e = await pool.request().query(
+    `SELECT COUNT(*) AS c
+     FROM sys.columns c
+     JOIN sys.tables t ON t.object_id = c.object_id
+     WHERE t.name = 'Users' AND c.name = 'Email'`
+  );
+  if ((e.recordset[0].c as number) === 0) {
+    await pool.request().query('ALTER TABLE dbo.Users ADD Email NVARCHAR(150) NULL');
+    console.log('Patch: thêm cột Email vào dbo.Users');
+  }
+
   // Patch 2: thêm @Generation vào sp_Member_Update để form sửa có thể đổi đời thủ công
   const p = await pool.request().query(
     `SELECT COUNT(*) AS c FROM INFORMATION_SCHEMA.PARAMETERS

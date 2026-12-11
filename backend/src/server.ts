@@ -1,6 +1,7 @@
 import { initDb } from './config/db';
 import { applyPatch } from './db/patch';
 import { createApp } from './app';
+import { startReminderJob } from './services/reminders';
 
 async function main() {
   await initDb();
@@ -12,6 +13,7 @@ async function main() {
   app.listen(port, () => {
     console.log(`API đang chạy: http://localhost:${port}/api`);
   });
+  startReminderJob();
 }
 
 main().catch((err) => {
