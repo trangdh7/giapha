@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import sql from 'mssql';
 import { getPool } from '../config/db';
+import { escapeHtml, notifyAdmins } from '../services/mailer';
 import { assertParentGap, getMemberLite, RuleError } from '../rules';
 
 // Lọc người chờ duyệt khỏi các endpoint public
@@ -62,11 +63,26 @@ export const pending = async (_req: Request, res: Response, next: NextFunction) 
 };
 
 // Dữ liệu dựng cây
-export const tree = async (_req: Request, res: Response, next: NextFunction) => {
+export const tree = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const r = await getPool().request().execute('dbo.sp_Member_GetTree');
     const sets = r.recordsets as any[];
-    const members = visible(sets[0]);
+    // sp_Member_GetTree có thể không trả ApprovalStatus => tra riêng từ bảng Members
+    const pend = await getPool()
+      .request()
+      .query("SELECT MemberId, CreatedBy FROM dbo.Members WHERE IsDeleted = 0 AND ApprovalStatus = 'choDuyet'");
+    const pendingBy = new Map<number, number | null>(
+      pend.recordset.map((x: any) => [x.MemberId, x.CreatedBy])
+    );
+    // Admin thấy mọi người chờ duyệt; user thường chỉ thấy người do chính mình đề xuất
+    const userId = Number(req.query.userId) || null;
+    const isAdmin = userId ? (await roleOf(userId)) === 'admin' : false;
+    const members = sets[0]
+      .filter(
+        (m: any) =>
+          !pendingBy.has(m.MemberId) || isAdmin || (userId && pendingBy.get(m.MemberId) === userId)
+      )
+      .map((m: any) => (pendingBy.has(m.MemberId) ? { ...m, ApprovalStatus: 'choDuyet' } : m));
     const ids = new Set<number>(members.map((m: any) => m.MemberId));
     const marriages = sets[1].filter(
       (m: any) => ids.has(m.PersonAId) && ids.has(m.PersonBId)
@@ -150,6 +166,20 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
       .input('st', sql.NVarChar(20), status)
       .query('UPDATE dbo.Members SET ApprovalStatus = @st WHERE MemberId = @id');
 
+    if (status === 'choDuyet') {
+      void (async () => {
+        const who = await getPool()
+          .request()
+          .input('id', sql.Int, Number(b.CreatedBy) || 0)
+          .query('SELECT FullName FROM dbo.Users WHERE UserId = @id');
+        const by = who.recordset[0]?.FullName || 'Một thành viên';
+        await notifyAdmins(
+          `Có đề xuất thêm người mới: ${b.FullName}`,
+          `<p><b>${escapeHtml(by)}</b> vừa đề xuất thêm <b>${escapeHtml(b.FullName)}</b> vào cây gia phả.</p>
+           <p>Vào mục <b>Chờ duyệt</b> trong trang quản trị để duyệt hoặc từ chối.</p>`
+        );
+      })().catch((e) => console.error('[notify-pending]', e?.message));
+    }
     res.status(201).json({ MemberId: newId, ApprovalStatus: status });
   } catch (e) {
     next(e);
