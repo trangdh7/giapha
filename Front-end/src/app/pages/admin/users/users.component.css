@@ -336,13 +336,25 @@
     gap: 4px 8px;
   }
 
+  /* Có 4 nút hành động nên ô quyền và nhóm nút mỗi thứ một hàng, tránh ô quyền bị bóp còn "Qu..." */
   .ur-role {
-    flex: 1 1 0;
+    flex: 1 1 100%;
     min-width: 0;
   }
 
   .role-field {
     width: 100%;
+  }
+
+  .ur-actions {
+    flex: 1 1 100%;
+    gap: 8px;
+  }
+
+  .ur-actions .del-btn {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
   }
 }
 
