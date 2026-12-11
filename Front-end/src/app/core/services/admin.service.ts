@@ -26,6 +26,7 @@ export interface ApiUser {
   IsActive: boolean;
   MemberId: number | null;
   MemberName: string | null;
+  Email?: string | null;
 }
 
 // Các API dành riêng cho admin (tài khoản, và sau này là duyệt/cài đặt/audit)
@@ -62,6 +63,7 @@ export class AdminService {
     Password: string;
     FullName: string;
     Role: UserRole;
+    Email?: string;
   }): Observable<unknown> {
     return this.api.post('/users', payload);
   }
@@ -72,6 +74,14 @@ export class AdminService {
 
   setUserActive(userId: number, isActive: boolean): Observable<unknown> {
     return this.api.post(`/users/${userId}/set-active`, { IsActive: isActive });
+  }
+
+  setUserEmail(userId: number, email: string): Observable<unknown> {
+    return this.api.post(`/users/${userId}/email`, { email });
+  }
+
+  resetUserPassword(userId: number): Observable<{ ok: boolean; emailed: boolean; email?: string; tempPassword?: string }> {
+    return this.api.post(`/users/${userId}/reset-password`);
   }
 
   deleteUser(userId: number, deletedBy: number | null): Observable<unknown> {

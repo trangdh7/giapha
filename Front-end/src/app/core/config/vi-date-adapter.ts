@@ -9,6 +9,23 @@ export class ViDateAdapter extends NativeDateAdapter {
     return 1;
   }
 
+  // Nhập tay theo dd/MM/yyyy (adapter gốc parse theo MM/dd/yyyy nên 28/07/1958 bị coi là sai)
+  override parse(value: any, parseFormat?: any): Date | null {
+    if (typeof value === 'string') {
+      const s = value.trim();
+      if (!s) return null;
+      const m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s);
+      if (m) {
+        const day = +m[1], month = +m[2], year = +m[3];
+        const d = new Date(year, month - 1, day);
+        const ok = d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day;
+        return ok ? d : this.invalid();
+      }
+      return this.invalid();
+    }
+    return super.parse(value, parseFormat);
+  }
+
   override format(date: Date, displayFormat: any): string {
     const f = (displayFormat ?? {}) as Record<string, string | undefined>;
     if (f['month'] === 'long' && f['year'] === 'numeric' && !f['day']) {

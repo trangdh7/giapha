@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { AdminService, ApiUser } from '../../../core/services/admin.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
@@ -24,7 +25,8 @@ import { UserRole } from '../../../core/models/user';
     MatInputModule,
     MatSelectModule,
     MatIconModule,
-    MatButtonModule
+    MatButtonModule,
+    MatTooltipModule
   ],
   templateUrl: './users.component.html',
   styleUrl: './users.component.css'
@@ -36,6 +38,8 @@ export class UsersComponent implements OnInit {
   hoTen = '';
   username = '';
   matKhau = '';
+  email = '';
+  showPw = false;
   role: UserRole = 'user';
   creating = false;
   // Form tạo tài khoản ẩn mặc định — chỉ xổ ra khi admin bấm "Thêm"
@@ -71,6 +75,7 @@ export class UsersComponent implements OnInit {
       Password: this.matKhau,
       FullName: this.hoTen.trim(),
       Role: this.role,
+      Email: this.email.trim() || undefined,
     }).subscribe({
       next: () => {
         this.creating = false;
@@ -81,6 +86,8 @@ export class UsersComponent implements OnInit {
         this.hoTen = '';
         this.username = '';
         this.matKhau = '';
+        this.email = '';
+        this.showPw = false;
         this.role = 'user';
         this.load();
       },
@@ -89,6 +96,95 @@ export class UsersComponent implements OnInit {
         this.toast.fromError(e, 'Không tạo được tài khoản');
       },
     });
+  }
+
+  // Tạo mật khẩu ngẫu nhiên 10 ký tự (chữ hoa, thường, số, ký tự đặc biệt), bỏ ký tự dễ nhầm như 0/O, 1/l
+  generatePassword(): void {
+    const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnpqrstuvwxyz', '23456789', '@#$%&*'];
+    const all = sets.join('');
+    const rnd = (n: number) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+    const chars = sets.map((s) => s[rnd(s.length)]);
+    while (chars.length < 10) chars.push(all[rnd(all.length)]);
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = rnd(i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    this.matKhau = chars.join('');
+    this.showPw = true;
+  }
+
+  // Modal sửa email
+  emailTarget: ApiUser | null = null;
+  emailValue = '';
+  emailBusy = false;
+
+  editEmail(u: ApiUser): void {
+    this.emailTarget = u;
+    this.emailValue = u.Email || '';
+  }
+
+  closeEmailModal(): void {
+    this.emailTarget = null;
+  }
+
+  saveEmail(): void {
+    const u = this.emailTarget;
+    if (!u || this.emailBusy) return;
+    const v = this.emailValue.trim();
+    if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      this.toast.error('Email không hợp lệ');
+      return;
+    }
+    this.emailBusy = true;
+    this.admin.setUserEmail(u.UserId, v).subscribe({
+      next: () => {
+        this.emailBusy = false;
+        this.emailTarget = null;
+        this.toast.success(v ? 'Đã cập nhật email' : 'Đã xoá email');
+        this.load();
+      },
+      error: (e) => {
+        this.emailBusy = false;
+        this.toast.fromError(e, 'Không cập nhật được email');
+      },
+    });
+  }
+
+  // Modal hiện mật khẩu tạm (khi tài khoản chưa có email)
+  tempInfo: { username: string; password: string } | null = null;
+
+  copyTemp(): void {
+    if (!this.tempInfo) return;
+    navigator.clipboard?.writeText(this.tempInfo.password).then(
+      () => this.toast.success('Đã sao chép mật khẩu'),
+      () => this.toast.error('Không sao chép được, hãy chọn và copy thủ công')
+    );
+  }
+
+  // Cấp lại mật khẩu: mật khẩu tạm gửi email nếu có, không thì hiển thị cho admin báo trực tiếp
+  resetPassword(u: ApiUser): void {
+    this.confirm
+      .confirm({
+        title: 'Cấp lại mật khẩu',
+        message: u.Email
+          ? `Tạo mật khẩu tạm cho "${u.FullName}" và gửi tới ${u.Email}?`
+          : `"${u.FullName}" chưa có email. Hệ thống sẽ tạo mật khẩu tạm và hiển thị cho bạn báo trực tiếp. Tiếp tục?`,
+        confirmLabel: 'Cấp lại',
+        danger: false
+      })
+      .subscribe((ok) => {
+        if (!ok) return;
+        this.admin.resetUserPassword(u.UserId).subscribe({
+          next: (r) => {
+            if (r.emailed) {
+              this.toast.success(`Đã gửi mật khẩu tạm tới ${r.email}`);
+            } else {
+              this.tempInfo = { username: u.Username, password: r.tempPassword || '' };
+            }
+          },
+          error: (e) => this.toast.fromError(e, 'Không cấp lại được mật khẩu'),
+        });
+      });
   }
 
   setRole(u: ApiUser, role: UserRole): void {

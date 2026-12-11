@@ -33,6 +33,17 @@
 
 /* Người đã mất: chỉ đổi nền, không thêm chữ (2026-12-10 user bắt bỏ text/pill vì tốn chỗ) */
 .nc-card.dead { background: #f7f1e4; }
+.nc-card.pending { border-style: dashed; opacity: 0.75; }
+.nc-badge {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fdf3e0;
+  color: #9a6b1f;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
 
 .nc-av {
   width: 30px;

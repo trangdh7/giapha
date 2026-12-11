@@ -62,6 +62,17 @@ export class AuthService {
     }
   }
 
+  // Tự đổi mật khẩu (server kiểm tra mật khẩu hiện tại)
+  changePassword(oldPassword: string, newPassword: string): Observable<unknown> {
+    const id = Number(this.getCurrentUser()?.id) || null;
+    return this.api.post('/auth/change-password', { userId: id, oldPassword, newPassword });
+  }
+
+  // Quên mật khẩu: server mail báo admin
+  forgotPassword(username: string, fullName?: string, note?: string): Observable<unknown> {
+    return this.api.post('/auth/forgot', { username, fullName, note });
+  }
+
   getCurrentUser(): User | null {
     return this.currentUserSubject.value;
   }

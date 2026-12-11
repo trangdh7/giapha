@@ -37,7 +37,7 @@ export class FamilyTreeComponent implements OnInit {
     this.featureService.flags$.subscribe(() => {
       this.canAdd = this.auth.isAdmin() || this.featureService.isFeatureEnabled('user_add_member');
     });
-    this.members.getTree().subscribe({
+    this.members.getTree(Number(this.auth.getCurrentUser()?.id) || null).subscribe({
       next: (data) => this.build(data),
       error: (e) => this.toast.fromError(e, 'Không tải được cây gia phả'),
     });
@@ -85,6 +85,7 @@ export class FamilyTreeComponent implements OnInit {
       doi: m.Generation ?? 1,
       ngaySinh: m.BirthYear != null ? `${m.BirthYear}-01-01` : undefined,
       ngayMat: m.DeathYear != null ? `${m.DeathYear}-01-01` : undefined,
+      trangThai: m.ApprovalStatus === 'choDuyet' ? 'choDuyet' : 'daDuyet',
     };
   }
 

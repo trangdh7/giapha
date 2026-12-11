@@ -28,6 +28,10 @@
           <span class="hui-name">{{ auth.getCurrentUser()?.hoTen || 'User' }}</span>
           <span class="hui-role">{{ auth.isAdmin() ? 'Quản trị viên' : 'Thành viên' }}</span>
         </div>
+        <button class="header-logout-item" (click)="openChangePassword()">
+          <mat-icon>key</mat-icon>
+          <span>Đổi mật khẩu</span>
+        </button>
         <button class="header-logout-item" (click)="logout()">
           <mat-icon>logout</mat-icon>
           <span>Đăng xuất</span>
@@ -36,3 +40,19 @@
     }
   </div>
 </mat-toolbar>
+
+@if (pwOpen) {
+  <div class="pw-backdrop" (click)="pwOpen = false">
+    <form class="pw-modal" (click)="$event.stopPropagation()" (ngSubmit)="submitChangePassword()">
+      <h3>Đổi mật khẩu</h3>
+      <input type="password" name="old" [(ngModel)]="pwOld" placeholder="Mật khẩu hiện tại" autocomplete="current-password" />
+      <input type="password" name="new" [(ngModel)]="pwNew" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" autocomplete="new-password" />
+      <input type="password" name="new2" [(ngModel)]="pwNew2" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" />
+      @if (pwError) { <div class="pw-error">{{ pwError }}</div> }
+      <div class="pw-actions">
+        <button type="button" class="pw-btn" (click)="pwOpen = false">Huỷ</button>
+        <button type="submit" class="pw-btn solid" [disabled]="pwBusy">{{ pwBusy ? 'Đang lưu…' : 'Đổi mật khẩu' }}</button>
+      </div>
+    </form>
+  </div>
+}

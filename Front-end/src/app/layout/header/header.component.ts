@@ -1,15 +1,17 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../core/services/auth.service';
+import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, MatToolbarModule, MatButtonModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatToolbarModule, MatButtonModule, MatIconModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })
@@ -21,8 +23,48 @@ export class HeaderComponent {
 
   constructor(
     public auth: AuthService,
-    private router: Router
+    private router: Router,
+    private toast: ToastService
   ) {}
+
+  pwOpen = false;
+  pwOld = '';
+  pwNew = '';
+  pwNew2 = '';
+  pwBusy = false;
+  pwError = '';
+
+  openChangePassword(): void {
+    this.menuOpen = false;
+    this.pwOld = this.pwNew = this.pwNew2 = this.pwError = '';
+    this.pwOpen = true;
+  }
+
+  submitChangePassword(): void {
+    if (this.pwBusy) return;
+    if (!this.pwOld || !this.pwNew) {
+      this.pwError = 'Vui lòng nhập đủ thông tin';
+    } else if (this.pwNew.length < 6) {
+      this.pwError = 'Mật khẩu mới tối thiểu 6 ký tự';
+    } else if (this.pwNew !== this.pwNew2) {
+      this.pwError = 'Mật khẩu nhập lại không khớp';
+    } else {
+      this.pwError = '';
+    }
+    if (this.pwError) return;
+    this.pwBusy = true;
+    this.auth.changePassword(this.pwOld, this.pwNew).subscribe({
+      next: () => {
+        this.pwBusy = false;
+        this.pwOpen = false;
+        this.toast.success('Đã đổi mật khẩu');
+      },
+      error: (e) => {
+        this.pwBusy = false;
+        this.pwError = e?.error?.error || 'Không đổi được mật khẩu';
+      },
+    });
+  }
 
   toggleSidebar(): void {
     this.sidebarToggle.emit();

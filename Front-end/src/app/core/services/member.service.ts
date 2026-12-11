@@ -32,6 +32,7 @@ export interface TreeMember {
   FatherId: number | null;
   MotherId: number | null;
   AvatarUrl: string | null;
+  ApprovalStatus?: string | null;
 }
 
 export interface TreeMarriage {
@@ -107,8 +108,9 @@ export class MemberService {
     return this.api.put<{ ok: boolean }>(`/members/${id}/parents`, body);
   }
 
-  getTree(): Observable<TreeData> {
-    return this.api.get<TreeData>('/members/tree');
+  // userId: kèm theo để thấy cả người mình đề xuất đang chờ duyệt (admin thấy tất cả)
+  getTree(userId?: number | null): Observable<TreeData> {
+    return this.api.get<TreeData>(userId ? `/members/tree?userId=${userId}` : '/members/tree');
   }
 
   getById(id: number | string): Observable<MemberDetail> {

@@ -16,6 +16,7 @@ export class LoginComponent {
   username = '';
   matKhau = '';
   error = '';
+  info = '';
   loading = false;
 
   constructor(private auth: AuthService, private router: Router) {}
@@ -32,6 +33,42 @@ export class LoginComponent {
       error: (e) => {
         this.loading = false;
         this.error = e?.error?.error || 'Không kết nối được server';
+      },
+    });
+  }
+
+  // Modal "Quên mật khẩu": bắt nhập tên đăng nhập/email (+ họ tên, ghi chú) để admin biết là ai
+  forgotOpen = false;
+  fgAccount = '';
+  fgName = '';
+  fgNote = '';
+  fgError = '';
+  fgBusy = false;
+
+  openForgot(): void {
+    this.fgAccount = this.username.trim();
+    this.fgName = this.fgNote = this.fgError = '';
+    this.forgotOpen = true;
+  }
+
+  submitForgot(): void {
+    if (this.fgBusy) return;
+    if (!this.fgAccount.trim() && !this.fgName.trim()) {
+      this.fgError = 'Vui lòng nhập tên đăng nhập / email, hoặc họ tên nếu bạn quên tên đăng nhập';
+      return;
+    }
+    this.fgBusy = true;
+    this.fgError = '';
+    this.auth.forgotPassword(this.fgAccount.trim() || this.fgName.trim(), this.fgName.trim(), this.fgNote.trim()).subscribe({
+      next: () => {
+        this.fgBusy = false;
+        this.forgotOpen = false;
+        this.error = '';
+        this.info = 'Đã gửi yêu cầu tới quản trị viên. Admin sẽ cấp lại mật khẩu cho bạn.';
+      },
+      error: () => {
+        this.fgBusy = false;
+        this.fgError = 'Không gửi được yêu cầu, vui lòng thử lại';
       },
     });
   }

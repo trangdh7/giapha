@@ -1,22 +1,24 @@
 <div class="node">
   <div class="node-couple">
-    <a class="nc-card" [class.dead]="node.person.ngayMat" [routerLink]="['/person', 'detail', node.person.id]">
+    <a class="nc-card" [class.dead]="node.person.ngayMat" [class.pending]="node.person.trangThai === 'choDuyet'" [routerLink]="['/person', 'detail', node.person.id]">
       <div class="nc-av" [style.background]="av(node.person)">
         {{ node.person.ten.charAt(0).toUpperCase() }}
       </div>
       <div class="nc-info">
         <span class="nc-name">{{ node.person.ten }}</span>
+        @if (node.person.trangThai === 'choDuyet') { <span class="nc-badge">Chờ duyệt</span> }
         <span class="nc-yrs">{{ yrs(node.person) }}</span>
       </div>
     </a>
     @if (node.spouse) {
       <div class="nc-link"></div>
-      <a class="nc-card" [class.dead]="node.spouse!.ngayMat" [routerLink]="['/person', 'detail', node.spouse!.id]">
+      <a class="nc-card" [class.dead]="node.spouse!.ngayMat" [class.pending]="node.spouse!.trangThai === 'choDuyet'" [routerLink]="['/person', 'detail', node.spouse!.id]">
         <div class="nc-av" [style.background]="av(node.spouse!)">
           {{ node.spouse!.ten.charAt(0).toUpperCase() }}
         </div>
         <div class="nc-info">
           <span class="nc-name">{{ node.spouse!.ten }}</span>
+          @if (node.spouse!.trangThai === 'choDuyet') { <span class="nc-badge">Chờ duyệt</span> }
           <span class="nc-yrs">{{ yrs(node.spouse!) }}</span>
         </div>
       </a>
