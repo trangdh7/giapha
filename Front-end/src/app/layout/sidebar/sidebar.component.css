@@ -47,6 +47,40 @@
   transition: background 0.18s ease, color 0.18s ease;
 }
 
+/* Chữ biến mất ~1s khi bấm: Material đổi màu label sang màu tối ở trạng thái focus/pressed/activated
+   rồi mới trả lại. Ghim màu label ở MỌI trạng thái và tắt transition của label/state-layer. */
+.sidebar-list a.mat-mdc-list-item,
+.sidebar-list a.mat-mdc-list-item:hover,
+.sidebar-list a.mat-mdc-list-item:focus,
+.sidebar-list a.mat-mdc-list-item:focus-visible,
+.sidebar-list a.mat-mdc-list-item:active,
+.sidebar-list a.mat-mdc-list-item.mdc-list-item--activated {
+  --mdc-list-list-item-label-text-color: currentColor;
+  --mdc-list-list-item-hover-label-text-color: currentColor;
+  --mdc-list-list-item-focus-label-text-color: currentColor;
+  --mdc-list-list-item-hover-state-layer-opacity: 0;
+  --mdc-list-list-item-focus-state-layer-opacity: 0;
+  --mat-list-list-item-label-text-color: currentColor;
+  --mat-list-list-item-hover-label-text-color: currentColor;
+  --mat-list-list-item-focus-label-text-color: currentColor;
+  --mat-list-list-item-hover-state-layer-opacity: 0;
+  --mat-list-list-item-focus-state-layer-opacity: 0;
+  outline: none;
+}
+
+.sidebar-list a .mdc-list-item__primary-text,
+.sidebar-list a .mat-mdc-list-item-unscoped-content,
+.sidebar-list a .mdc-list-item__content {
+  color: inherit !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: none !important;
+}
+
+.sidebar-list a .mat-mdc-list-item-interactive::before,
+.sidebar-list a .mdc-list-item__start,
+.sidebar-list a .mat-ripple { transition: none !important; }
+
 /* Material ép màu chữ tối lên label — bắt span kế thừa màu kem của link */
 .sidebar-list a span {
   color: inherit !important;

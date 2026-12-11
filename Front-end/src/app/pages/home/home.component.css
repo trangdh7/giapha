@@ -349,9 +349,12 @@
   .gen-row { flex-direction: column; gap: 6px; padding: 10px 8px; }
   .gen-lbl { width: auto; padding-top: 0; display: flex; gap: 8px; align-items: baseline; }
   .section-header { flex-wrap: wrap; gap: 6px; }
-  .event-item { flex-wrap: wrap; gap: 8px; }
-  .ev-days { margin-left: auto; }
-  .ev-del { order: 5; }
+  .event-item { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  .ev-chip { order: 1; }
+  .ev-days { order: 2; margin-left: auto; }
+  .ev-del { order: 3; }
+  .ev-main { order: 4; flex: 1 1 100%; }
+  .ev-title { white-space: normal; overflow: visible; word-break: break-word; }
   .ai-body { flex-direction: column; gap: 0; align-items: flex-start; }
   .ai-time { display: none; }
 }
