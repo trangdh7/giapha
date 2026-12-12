@@ -12,6 +12,10 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./pages/admin/approval/approval.component').then(c => c.ApprovalComponent)
   },
   {
+    path: 'import',
+    loadComponent: () => import('./pages/admin/import/import.component').then(c => c.ImportComponent)
+  },
+  {
     path: 'settings',
     loadComponent: () => import('./pages/admin/settings/settings.component').then(c => c.SettingsComponent)
   }

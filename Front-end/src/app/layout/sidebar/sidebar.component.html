@@ -26,17 +26,17 @@
     </a>
   }
   @if (auth.isAdmin()) {
-    <mat-action-list class="admin-section">
+    <mat-action-list class="admin-section" [disableRipple]="true">
       @if (isOpen) {
         <h3 mat-subheader>Quản trị</h3>
       }
-      <a mat-list-item routerLink="/admin/users" routerLinkActive="active" title="Tài khoản">
+      <a mat-list-item routerLink="/admin/users" title="Tài khoản">
         <mat-icon matListItemIcon>manage_accounts</mat-icon>
         @if (isOpen) {
           <span matListItemTitle>Tài khoản</span>
         }
       </a>
-      <a mat-list-item routerLink="/admin/approval" routerLinkActive="active" title="Duyệt người mới">
+      <a mat-list-item routerLink="/admin/approval" title="Duyệt người mới">
         <mat-icon matListItemIcon>fact_check</mat-icon>
         @if (isOpen) {
           <span matListItemTitle>Duyệt người mới</span>
@@ -45,7 +45,13 @@
           <span class="badge">{{ pendingCount }}</span>
         }
       </a>
-      <a mat-list-item routerLink="/admin/settings" routerLinkActive="active" title="Cài đặt">
+      <a mat-list-item routerLink="/admin/import" title="Nhập / xuất Excel">
+        <mat-icon matListItemIcon>upload_file</mat-icon>
+        @if (isOpen) {
+          <span matListItemTitle>Nhập / xuất Excel</span>
+        }
+      </a>
+      <a mat-list-item routerLink="/admin/settings" title="Cài đặt">
         <mat-icon matListItemIcon>settings</mat-icon>
         @if (isOpen) {
           <span matListItemTitle>Cài đặt</span>

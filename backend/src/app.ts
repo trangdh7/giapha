@@ -9,6 +9,7 @@ import { flagsRoutes } from './routes/flags.routes';
 import { dashboardRoutes } from './routes/dashboard.routes';
 import { auditRoutes } from './routes/audit.routes';
 import { eventsRoutes } from './routes/events.routes';
+import { importRoutes } from './routes/import.routes';
 
 export function createApp() {
   const app = express();
@@ -16,7 +17,7 @@ export function createApp() {
     .map((s) => s.trim())
     .filter(Boolean);
   app.use(cors(allowedOrigins?.length ? { origin: allowedOrigins } : undefined));
-  app.use(express.json({ limit: '5mb' }));
+  app.use(express.json({ limit: '20mb' }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, time: new Date().toISOString() });
@@ -31,6 +32,7 @@ export function createApp() {
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/audit', auditRoutes);
   app.use('/api/events', eventsRoutes);
+  app.use('/api/import', importRoutes);
 
   // Bắt lỗi tập trung: THROW từ stored procedure (50001..50099) => 400 kèm thông báo tiếng Việt
   app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
