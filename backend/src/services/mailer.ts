@@ -30,6 +30,9 @@ export function escapeHtml(s: unknown): string {
   );
 }
 
+// Tên hiển thị của bản triển khai (mỗi dòng họ một bản): dùng cho người gửi, tiêu đề và chữ ký mail
+export const APP_NAME = process.env.APP_NAME || 'Gia Phả';
+
 // Nhắc người nhận kiểm tra Spam (mail từ Gmail cá nhân hay bị đưa vào thư rác)
 export const SPAM_NOTE =
   '<p style="color:#8a7a5a;font-size:13px">Nếu không thấy email trong Hộp thư đến, vui lòng kiểm tra thư mục <b>Spam / Thư rác</b> và bấm "Không phải thư rác" để nhận các thông báo sau.</p>';
@@ -53,7 +56,7 @@ export async function sendMail(to: string | string[], subject: string, html: str
   }
   try {
     await t.sendMail({
-      from: process.env.MAIL_FROM || `"Gia Phả" <${process.env.SMTP_USER}>`,
+      from: process.env.MAIL_FROM || `"${APP_NAME}" <${process.env.SMTP_USER}>`,
       to,
       subject,
       html,

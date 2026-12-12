@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import sql from 'mssql';
 import crypto from 'crypto';
 import { getPool } from '../config/db';
-import { escapeHtml, getUserEmail, sendMail, SPAM_NOTE } from '../services/mailer';
+import { escapeHtml, getUserEmail, sendMail, SPAM_NOTE, APP_NAME } from '../services/mailer';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -65,7 +65,7 @@ export const create = async (req: Request, res: Response, next: NextFunction) =>
          </ul>
          <p>Bạn có thể truy cập hệ thống bằng tên đăng nhập đã đăng ký${appUrl ? `: <a href="${escapeHtml(appUrl)}">${escapeHtml(appUrl)}</a>` : ''}.
          Vui lòng đổi mật khẩu ngay sau khi đăng nhập (bấm vào tên của bạn ở góc phải → Đổi mật khẩu).</p>
-         <p>Trân trọng,<br>Ban quản trị Gia Phả</p>
+         <p>Trân trọng,<br>Ban quản trị ${escapeHtml(APP_NAME)}</p>
          ${SPAM_NOTE}`
       );
     }
@@ -187,7 +187,7 @@ export const resetPassword = async (req: Request, res: Response, next: NextFunct
     if (email) {
       const ok = await sendMail(
         email,
-        'Cấp lại mật khẩu - Gia Phả',
+        `Cấp lại mật khẩu - ${APP_NAME}`,
         `<p>Xin chào <b>${escapeHtml(user.FullName)}</b>,</p>
          <p>Quản trị viên đã cấp lại mật khẩu cho tài khoản của bạn:</p>
          <p>Tên đăng nhập: <b>${escapeHtml(user.Username)}</b><br>Mật khẩu tạm: <b>${escapeHtml(pwd)}</b></p>

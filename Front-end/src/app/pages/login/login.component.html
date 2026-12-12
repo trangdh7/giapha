@@ -11,8 +11,8 @@
           <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
         </svg>
       </div>
-      <h1>Gia Phả Số Hóa</h1>
-      <p>Lưu giữ và quản lý cây gia phả<br>cho cả gia đình bạn</p>
+      <h1>{{ appTitle }}</h1>
+      <p>{{ tagline }}</p>
 
       <div class="login-features">
         <span class="feature-chip"><mat-icon>account_tree</mat-icon> Cây gia phả trực quan</span>
@@ -21,7 +21,7 @@
       </div>
     </div>
 
-    <div class="login-left-footer">© 2026 GiaPhả</div>
+    <div class="login-left-footer">© {{ year }} {{ appName }}</div>
   </div>
 
   <!-- Panel form đăng nhập -->
@@ -32,7 +32,7 @@
           <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
         </svg>
       </div>
-      <span>GiaPhả</span>
+      <span>{{ appName }}</span>
     </div>
 
     <form (ngSubmit)="login()" class="login-form-box">
@@ -72,6 +72,7 @@
         <mat-icon>arrow_forward</mat-icon>
       </button>
 
+      @if (showDemo) {
       <div class="login-accounts">
         <p>Tài khoản demo</p>
         <div class="demo-accounts">
@@ -83,6 +84,7 @@
           </button>
         </div>
       </div>
+      }
     </form>
   </div>
 </div>

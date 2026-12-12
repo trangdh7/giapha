@@ -4,6 +4,8 @@ import { HeaderComponent } from './layout/header/header.component';
 import { SidebarComponent } from './layout/sidebar/sidebar.component';
 import { CommonModule } from '@angular/common';
 import { AuthService } from './core/services/auth.service';
+import { Title } from '@angular/platform-browser';
+import { environment } from '../environments/environment';
 import { LoadingOverlayComponent } from './shared/components/loading-overlay/loading-overlay.component';
 
 @Component({
@@ -20,7 +22,9 @@ export class AppComponent implements OnInit, OnDestroy {
   // ≤900px sidebar luôn rail (icon-only): label render bằng @if isOpen nên phải ép từ TS, CSS không đủ
   private narrowMq = window.matchMedia('(max-width: 900px)');
 
-  constructor(private auth: AuthService) {}
+  constructor(private auth: AuthService, title: Title) {
+    title.setTitle(environment.appTitle);
+  }
 
   ngOnInit(): void {
     this.auth.currentUser$.subscribe(user => {

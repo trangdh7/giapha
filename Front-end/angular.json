@@ -56,6 +56,48 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "noi": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.noi.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1mb",
+                  "maximumError": "2mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "10kb",
+                  "maximumError": "20kb"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "ngoai": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.ngoai.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1mb",
+                  "maximumError": "2mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "10kb",
+                  "maximumError": "20kb"
+                }
+              ],
+              "outputHashing": "all"
             }
           },
           "defaultConfiguration": "production"
@@ -68,6 +110,12 @@
             },
             "development": {
               "buildTarget": "front-end:build:development"
+            },
+            "noi": {
+              "buildTarget": "front-end:build:noi"
+            },
+            "ngoai": {
+              "buildTarget": "front-end:build:ngoai"
             }
           },
           "defaultConfiguration": "development"

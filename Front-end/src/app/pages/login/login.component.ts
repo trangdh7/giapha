@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -13,6 +14,11 @@ import { AuthService } from '../../core/services/auth.service';
   styleUrl: './login.component.css'
 })
 export class LoginComponent {
+  readonly appName = environment.appName;
+  readonly appTitle = environment.appTitle;
+  readonly tagline = environment.loginTagline;
+  readonly showDemo = environment.showDemoAccounts;
+  readonly year = new Date().getFullYear();
   username = '';
   matKhau = '';
   error = '';

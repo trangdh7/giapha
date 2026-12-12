@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 
@@ -16,6 +17,7 @@ import { ToastService } from '../../core/services/toast.service';
   styleUrl: './header.component.css'
 })
 export class HeaderComponent {
+  readonly appName = environment.appName;
   @Input() isSidebarOpen = false;
   @Output() sidebarToggle = new EventEmitter<void>();
   @ViewChild('userWrap') userWrap?: ElementRef<HTMLElement>;

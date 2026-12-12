@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import sql from 'mssql';
 import { getPool } from '../config/db';
-import { escapeHtml, notifyAdmins } from '../services/mailer';
+import { APP_NAME, escapeHtml, notifyAdmins } from '../services/mailer';
 
 // Đăng nhập bằng username + mật khẩu (so khớp bcrypt hash trong DB)
 export const login = async (req: Request, res: Response, next: NextFunction) => {
@@ -106,7 +106,7 @@ export const forgot = async (req: Request, res: Response) => {
         .query('SELECT TOP 1 UserId, Username, FullName FROM dbo.Users WHERE Username = @q OR Email = @q');
       const u = r.recordset[0];
       void notifyAdmins(
-        'Yêu cầu cấp lại mật khẩu - Gia Phả',
+        `Yêu cầu cấp lại mật khẩu - ${APP_NAME}`,
         u
           ? `<p>Người dùng <b>${escapeHtml(u.FullName)}</b> (@${escapeHtml(u.Username)}) yêu cầu cấp lại mật khẩu.</p>
              ${extra}
