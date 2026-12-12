@@ -1,0 +1,52 @@
+<div class="page-header">
+  <h1>Nhập / xuất Excel</h1>
+  <p>Nhập nhanh danh sách thành viên và hôn nhân từ file Excel</p>
+</div>
+
+<mat-card class="im-card">
+  <h3 class="im-title"><mat-icon>download</mat-icon> Bước 1 — Tải file mẫu hoặc xuất dữ liệu hiện có</h3>
+  <p class="im-hint">
+    File gồm 2 sheet: <b>Thành viên</b> và <b>Hôn nhân</b>. Mỗi người có một <b>Mã</b> tự đặt (A1, A2…),
+    cha/mẹ và vợ/chồng được ghi bằng mã đó. Xem sheet "Hướng dẫn" trong file.
+  </p>
+  <div class="im-row">
+    <button type="button" class="im-btn" (click)="downloadTemplate()"><mat-icon>description</mat-icon> Tải file mẫu</button>
+    <button type="button" class="im-btn" (click)="exportAll()"><mat-icon>file_download</mat-icon> Xuất dữ liệu hiện tại</button>
+  </div>
+</mat-card>
+
+<mat-card class="im-card">
+  <h3 class="im-title"><mat-icon>upload_file</mat-icon> Bước 2 — Chọn file đã điền</h3>
+  <label class="im-btn solid">
+    <mat-icon>folder_open</mat-icon> Chọn file .xlsx
+    <input type="file" accept=".xlsx" (change)="onFile($event)" hidden />
+  </label>
+  @if (fileName) { <span class="im-file">{{ fileName }}</span> }
+  @if (busy) { <p class="im-hint">Đang xử lý…</p> }
+
+  @if (preview) {
+    @if (preview.ok) {
+      <div class="im-ok">
+        <mat-icon>check_circle</mat-icon>
+        File hợp lệ: <b>{{ preview.members }}</b> thành viên, <b>{{ preview.marriages }}</b> cặp vợ chồng.
+      </div>
+      <button type="button" class="im-btn solid" [disabled]="busy" (click)="doImport()">
+        <mat-icon>playlist_add</mat-icon> Nhập vào hệ thống
+      </button>
+    } @else {
+      <div class="im-err">
+        <div class="im-err-title"><mat-icon>error</mat-icon> File có lỗi, chưa nhập gì. Sửa file rồi chọn lại:</div>
+        <ul>
+          @for (e of preview.errors; track $index) { <li>{{ e }}</li> }
+        </ul>
+      </div>
+    }
+  }
+
+  @if (done) {
+    <div class="im-ok">
+      <mat-icon>check_circle</mat-icon>
+      Đã nhập <b>{{ done.members }}</b> thành viên và <b>{{ done.marriages }}</b> cặp vợ chồng. Mở trang Cây gia phả để xem.
+    </div>
+  }
+</mat-card>

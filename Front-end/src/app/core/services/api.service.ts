@@ -14,6 +14,11 @@ export class ApiService {
     return this.http.get<T>(`${API_URL}${path}`);
   }
 
+  // Tải file nhị phân (xlsx...)
+  getBlob(path: string): Observable<Blob> {
+    return this.http.get(`${API_URL}${path}`, { responseType: 'blob' });
+  }
+
   post<T>(path: string, body?: unknown): Observable<T> {
     return this.http.post<T>(`${API_URL}${path}`, body ?? {});
   }

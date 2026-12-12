@@ -29,6 +29,13 @@ export interface ApiUser {
   Email?: string | null;
 }
 
+export interface ImportPreview {
+  ok: boolean;
+  members: number;
+  marriages: number;
+  errors: string[];
+}
+
 // Các API dành riêng cho admin (tài khoản, và sau này là duyệt/cài đặt/audit)
 // — tách khỏi person.service (phía user) giống như routes tách user/admin
 @Injectable({ providedIn: 'root' })
@@ -74,6 +81,22 @@ export class AdminService {
 
   setUserActive(userId: number, isActive: boolean): Observable<unknown> {
     return this.api.post(`/users/${userId}/set-active`, { IsActive: isActive });
+  }
+
+  importTemplate(): Observable<Blob> {
+    return this.api.getBlob('/import/template');
+  }
+
+  exportAll(): Observable<Blob> {
+    return this.api.getBlob('/import/export');
+  }
+
+  importPreview(file: string): Observable<ImportPreview> {
+    return this.api.post<ImportPreview>('/import/preview', { file });
+  }
+
+  importCommit(file: string, createdBy: number | null): Observable<{ ok: boolean; members: number; marriages: number }> {
+    return this.api.post('/import/commit', { file, createdBy });
   }
 
   setUserEmail(userId: number, email: string): Observable<unknown> {
